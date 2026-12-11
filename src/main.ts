@@ -1,3 +1,4 @@
+import { NetworkError } from './core/data';
 import { countryOf, generateRecord, type GenerateOptions } from './core/registry';
 import type { AddressRecord, CountryCode, RegionGroup } from './core/types';
 import { countRegions, mountCombo, renderAtlasShell, renderTiles } from './ui/atlas';
@@ -183,7 +184,7 @@ async function generate() {
   } catch (err) {
     if (mine !== ticket) return;
     console.error(err);
-    wrap.innerHTML = `<div class="error-card"><strong>${esc(t('loadError'))}</strong><p>${esc((err as Error).message)}</p>
+    wrap.innerHTML = `<div class="error-card"><strong>${esc(t('loadError'))}</strong><p>${esc(err instanceof NetworkError ? t('offlineHint') : (err as Error).message)}</p>
       <button class="btn-ghost" type="button" data-action="retry">${icons.refresh}${esc(t('retry'))}</button></div>`;
   } finally {
     clearTimeout(skeletonTimer);

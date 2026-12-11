@@ -64,6 +64,7 @@ const DICT = {
   'remove': { zh: '移除', en: 'Remove' },
   'loadError': { zh: '生成失败', en: 'Generation failed' },
   'retry': { zh: '重试', en: 'Retry' },
+  'offlineHint': { zh: '连不上网络。离线时只能生成看过的国家和地区，联网后点重试。', en: 'Can’t reach the network. Offline, only countries and regions you’ve already viewed work. Retry once you’re back online.' },
   'taxFree': { zh: '免税', en: 'TAX-FREE' },
   'taxFreeLong': { zh: '免税州', en: 'Tax-free state' },
   'footer': { zh: '地址等数据都在你的浏览器里生成，不会上传。本站仅收集匿名访问统计（Umami、Google Analytics）。', en: 'All data is generated in your browser and never uploaded. We only collect anonymous visit statistics (Umami, Google Analytics).' },

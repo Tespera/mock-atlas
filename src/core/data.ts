@@ -16,8 +16,18 @@ async function readLocal(file: string): Promise<unknown> {
   return JSON.parse(await readFile(join(process.cwd(), 'public/data', file), 'utf8'));
 }
 
+/** 连不上网络（离线且没缓存过该文件）：界面据此给出离线说明，而不是浏览器的原始报错 */
+export class NetworkError extends Error {
+  constructor(file: string) {
+    super(`network unavailable: ${file}`);
+    this.name = 'NetworkError';
+  }
+}
+
 async function fetchRemote(file: string): Promise<unknown> {
-  const res = await fetch(`${import.meta.env?.BASE_URL ?? '/'}data/${file}`);
+  const res = await fetch(`${import.meta.env?.BASE_URL ?? '/'}data/${file}`).catch(() => {
+    throw new NetworkError(file);
+  });
   if (!res.ok) throw new Error(`无法加载 ${file}（HTTP ${res.status}）`);
   return res.json();
 }

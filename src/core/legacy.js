@@ -640,13 +640,9 @@ export async function generateJPAddress(selectedPrefecture = 'RANDOM') {
     let postcode;
     let fullAddress;
 
-    // 邮编町域数据按都道府县拆分，只下载选中的那一个（见 site/shards.ts）
-    let realRows = [];
-    try {
-      realRows = await loadData(`jp-real/${prefectureKey}.json`);
-    } catch (e) {
-      realRows = [];
-    }
+    // 邮编町域数据按都道府县拆分，只下载选中的那一个（见 site/shards.ts）。
+    // 下载失败（如离线时没缓存过该县）要报错，不能落到下面的拼凑逻辑：那样县、市、町会对不上
+    const realRows = await loadData(`jp-real/${prefectureKey}.json`);
     const realCandidates = realRows.filter(r => r && r.prefecture === prefectureName);
     if (realCandidates.length > 0) {
       const r = randomElement(realCandidates);
@@ -781,13 +777,8 @@ export async function generateINAddress(selectedState = 'RANDOM') {
     let pin;
     let fullAddress;
 
-    // PIN 码数据按邦拆分，只下载选中的那一个（见 site/shards.ts）
-    let realRows = [];
-    try {
-      realRows = await loadData(`in-pin/${stateKey}.json`);
-    } catch (e) {
-      realRows = [];
-    }
+    // PIN 码数据按邦拆分，只下载选中的那一个（见 site/shards.ts）。下载失败要报错，不落到下面的拼凑逻辑
+    const realRows = await loadData(`in-pin/${stateKey}.json`);
     const targetNames = [normalizeText(stateNameEn), ...(stateAliases[stateKey] || [])];
     const realCandidates = realRows.filter(r => targetNames.includes(normalizeText(r.state)));
     if (realCandidates.length > 0) {
