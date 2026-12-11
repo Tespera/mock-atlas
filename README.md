@@ -38,10 +38,11 @@ src/pages/          路由：/（中文首页）、/<国家>/、/us/tax-free/，
 src/components/     App.astro（生成器骨架，构建时渲染）、CountryPage / HomePage（说明正文、样例、FAQ）
 src/site/           站点配置（域名、统计 ID）、路由、各国说明文案 guides.ts、页面文案 copy.ts、构建期数据
 src/main.ts         浏览器端：接管静态骨架，恢复 / 生成结果、复制、快捷键、历史
-src/core/           生成逻辑：legacy.js（9 国，移植自上游）、osm.ts（澳 / 韩 / 菲 / 土 / 挪，OSM 真实地址点）、ng.ts、
+src/core/           生成逻辑：legacy.js（7 国，移植自上游）、osm.ts（英 / 加 / 澳 / 韩 / 菲 / 土 / 挪，OSM 真实地址点）、ng.ts、
                     identity.ts（各国证件号）、card.ts（银行卡）、registry.ts（国家注册表）
 src/ui/             界面：sheet.ts（清单式）/ labelCard.ts（标签式）、区域图鉴、历史抽屉、i18n（中 / 英）、themes.ts（风格注册表）
 scripts/smoke.ts    冒烟测试
+scripts/osm/        从 OpenStreetMap 抽样英国、加拿大地址点的脚本（重新抽样：python3 -I scripts/osm/fetch_uk_ca.py）
 ```
 
 新增国家：小数据放 `public/data/`，大地址库放 `data/` 并在 `src/site/shards.ts` 登记拆分方式 → `osm.ts` 加一个 spec（或写独立生成器）→ `registry.ts` 注册 →

@@ -153,14 +153,14 @@ export const COUNTRIES: CountryDef[] = [
   {
     code: 'CA', name: { zh: '加拿大', en: 'Canada' }, realAddresses: true,
     regionTitle: { zh: '省 / 地区', en: 'Province' },
-    loadRegions: jsonRegions('caData.json', 'provinces', { zh: '全部省份', en: 'All provinces' }),
-    generate: async ({ region }) => normalise('CA', await legacy.generateCAAddress(region || 'RANDOM')),
+    subRegionTitle: { zh: '城市', en: 'City' },
+    ...osm('CA'),
   },
   {
     code: 'UK', name: { zh: '英国', en: 'United Kingdom' }, realAddresses: true,
     regionTitle: { zh: '地区', en: 'Nation' },
-    loadRegions: jsonRegions('ukData.json', 'regions', { zh: '四个地区', en: 'Nations' }),
-    generate: async ({ region }) => normalise('UK', await legacy.generateUKAddress(region || 'RANDOM')),
+    subRegionTitle: { zh: '城镇', en: 'Town' },
+    ...osm('UK'),
   },
   {
     code: 'DE', name: { zh: '德国', en: 'Germany' }, realAddresses: false,

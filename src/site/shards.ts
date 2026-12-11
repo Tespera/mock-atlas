@@ -96,6 +96,8 @@ export const SHARD_SETS: Record<string, ShardSet> = {
       };
     },
   },
+  'osm-uk': osmSet('ukOsmAddressData.json', 'stateCode', 'city', 'state'),
+  'osm-ca': osmSet('caOsmAddressData.json', 'stateCode', 'city', 'state'),
   'osm-au': osmSet('auOsmAddressData.json', 'stateCode', 'suburb', 'state'),
   'osm-kr': osmSet('krOsmAddressData.json', 'province', 'district'),
   'osm-no': osmSet('noOsmAddressData.json', 'province', 'city'),

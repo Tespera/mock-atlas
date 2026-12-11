@@ -43,22 +43,16 @@ export const GUIDES: Record<CountryCode, CountryGuide> = {
     },
   },
   CA: {
-    format: { zh: '门牌号 + 街道，城市，省份 + 邮编', en: 'House number and street, city, province and postal code' },
+    format: { zh: '门牌号 + 街道，城市，省份缩写 + 邮编', en: 'House number and street, city, province code and postal code' },
     postcode: { zh: '6 位字母数字交替、中间空格，如 T6L 7S2', en: '6 characters alternating letter and digit with a space, e.g. T6L 7S2' },
     phone: { zh: '(区号) XXX-XXXX，区号与省份对应', en: '(area code) XXX-XXXX; the area code matches the province' },
-    source: {
-      zh: '街道与邮编取自真实地址样本；样本缺少城市时按省份随机选取城市。',
-      en: 'Street and postal code come from real address samples; when a sample has no city, one is picked from the province.',
-    },
+    source: OSM,
   },
   UK: {
-    format: { zh: '门牌号 + 街道，城镇，邮编，构成国（England / Scotland / Wales / Northern Ireland）', en: 'House number and street, town, postcode, nation (England, Scotland, Wales or Northern Ireland)' },
+    format: { zh: '门牌号 + 街道，城镇 + 邮编', en: 'House number and street, post town and postcode' },
     postcode: { zh: '外向码 + 内向码，如 M7 3DR', en: 'Outward and inward code, e.g. M7 3DR' },
-    phone: { zh: '以 0 开头的 11 位国内号码', en: '11-digit national number starting with 0' },
-    source: {
-      zh: '邮编取自真实存在的英国邮编；街道和城镇按构成国随机组合，与邮编不一定对应。',
-      en: 'Postcodes are real UK postcodes; street and town are combined at random within the nation and may not match the postcode.',
-    },
+    phone: { zh: '以 07 开头的 11 位手机号', en: '11-digit mobile number starting with 07' },
+    source: OSM,
   },
   DE: {
     format: { zh: '街道 + 门牌号，邮编 + 城市，联邦州', en: 'Street and house number, postcode and city, state' },
