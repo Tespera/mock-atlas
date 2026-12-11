@@ -13,6 +13,7 @@ import { renderSkeleton } from '../ui/result';
 import { countryListHtml, countryPickerHtml, hintLineHtml, variantHtml } from '../ui/shell';
 import { homePath, switchLang } from '../site/routes';
 import { regionsOf } from '../site/build';
+import { REPO_URL } from '../site/config';
 
 interface Props {
   lang: Lang;
@@ -47,6 +48,7 @@ const html = withLang(lang, () => {
       history: t('history'),
       close: t('close'),
       footer: t('footer'),
+      source: t('source'),
       exportCsv: t('exportCsv'),
       exportJson: t('exportJson'),
       clearAll: t('clearAll'),
@@ -128,8 +130,9 @@ const noScript =
       <footer class="site-foot">
         <p class="foot-note">{html.t.footer}</p>
         <p class="foot-note credits">
-          Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL) ·
-          <a href="https://openaddresses.io" target="_blank" rel="noopener noreferrer">OpenAddresses</a> ·
+          <a href={REPO_URL} target="_blank" rel="noopener">{html.t.source}</a> (MIT) ·
+          Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL) ·{' '}
+          <a href="https://openaddresses.io" target="_blank" rel="noopener noreferrer">OpenAddresses</a> ·{' '}
           <a href="https://github.com/hotbob011/real-random-taxfree-address" target="_blank" rel="noopener noreferrer">real-random-taxfree-address</a> (MIT)
         </p>
       </footer>

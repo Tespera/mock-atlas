@@ -7,7 +7,7 @@ import { COUNTRIES, countryOf, generateRecord } from '../core/registry';
 import type { AddressRecord, CountryCode, RegionGroup } from '../core/types';
 import { countRegions } from '../ui/atlas';
 import type { Lang } from '../ui/i18n';
-import { SITE_NAME, SITE_URL } from './config';
+import { REPO_URL, SITE_NAME, SITE_URL } from './config';
 import { SHARD_SETS, splitSet } from './shards';
 
 const regionCache = new Map<CountryCode, Promise<RegionGroup[]>>();
@@ -118,6 +118,7 @@ export function webAppLd(opts: { lang: Lang; name: string; description: string; 
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
     publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+    sameAs: [REPO_URL],
   };
 }
 

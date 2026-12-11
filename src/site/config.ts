@@ -3,6 +3,9 @@ export const SITE_URL = 'https://atlas.are.ink';
 
 export const SITE_NAME = 'MockAtlas';
 
+/** 源码仓库：页脚链接、结构化数据 sameAs、llms.txt 都指向它 */
+export const REPO_URL = 'https://github.com/Tespera/mock-atlas';
+
 /** 浏览器地址栏 / 安装后应用窗口与启动画面的底色，取暖白主题的页面底色 */
 export const THEME_COLOR = '#efeee8';
 

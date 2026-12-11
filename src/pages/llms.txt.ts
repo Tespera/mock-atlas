@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import { COUNTRIES } from '../core/registry';
 import { countryName } from '../site/copy';
 import { GUIDES } from '../site/guides';
-import { SITE_URL } from '../site/config';
+import { REPO_URL, SITE_URL } from '../site/config';
 import { countryPath, taxFreePath } from '../site/routes';
 
 /** 给大模型读的站点摘要（llmstxt.org 约定）：一句话定位 + 每个国家页的链接与要点 */
@@ -18,6 +18,10 @@ export const GET: APIRoute = () => {
     '',
     ...COUNTRIES.map((c) => `- [${countryName('en', c.code)} address generator](${url(countryPath('en', c.code))}): ${GUIDES[c.code].format.en}; postcode ${GUIDES[c.code].postcode.en}. ${GUIDES[c.code].source.en}`),
     `- [US tax-free state address generator](${url(taxFreePath('en'))}): addresses only in Alaska, Delaware, Montana, New Hampshire and Oregon (no statewide sales tax).`,
+    '',
+    '## Source code',
+    '',
+    `- [MockAtlas on GitHub](${REPO_URL}): MIT-licensed source, README and FAQ.`,
     '',
     '## Chinese version',
     '',
