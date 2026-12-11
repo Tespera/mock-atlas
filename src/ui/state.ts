@@ -19,6 +19,7 @@ export interface Settings {
 
 const SETTINGS_KEY = 'mock-atlas:settings:v1';
 const HISTORY_KEY = 'mock-atlas:history:v1';
+const CURRENT_KEY = 'mock-atlas:current:v1';
 const HISTORY_LIMIT = 300;
 
 const read = <T,>(key: string, fallback: T): T => {
@@ -54,6 +55,27 @@ export const saveSettings = () => write(SETTINGS_KEY, settings);
 
 export function selectionOf(code: CountryCode): Selection {
   return (settings.selections[code] ??= { region: 'RANDOM', subRegion: '', variant: 'zh' });
+}
+
+/* ---------- 当前结果缓存 ---------- */
+
+// 每个国家记住最近一次展示的结果：刷新页面、切走再切回都原样恢复，只有用户手动操作才换新。
+// key 是生成参数（区域 / 子区域 / 变体 / 身份 / 卡）的指纹：参数变了说明旧结果已不符合当前筛选，需要重新生成。
+interface CurrentEntry {
+  key: string;
+  record: AddressRecord;
+}
+
+let currents: Partial<Record<CountryCode, CurrentEntry>> = read(CURRENT_KEY, {});
+
+export function getCurrent(code: CountryCode, key: string): AddressRecord | null {
+  const entry = currents[code];
+  return entry && entry.key === key ? entry.record : null;
+}
+
+export function setCurrent(code: CountryCode, key: string, record: AddressRecord) {
+  currents = { ...currents, [code]: { key, record } };
+  write(CURRENT_KEY, currents);
 }
 
 /* ---------- 历史 ---------- */

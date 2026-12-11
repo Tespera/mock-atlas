@@ -7,7 +7,7 @@ import './styles/previews.css';
 import './styles/themes.css';
 import './styles/normal.css';
 
-import { COUNTRIES, countryOf, generateRecord } from './core/registry';
+import { COUNTRIES, countryOf, generateRecord, type GenerateOptions } from './core/registry';
 import type { AddressRecord, CountryCode, RegionGroup } from './core/types';
 import { countRegions, mountCombo, renderAtlasShell, renderTiles } from './ui/atlas';
 import { $, $$, copyText, esc } from './ui/dom';
@@ -19,7 +19,7 @@ import { icons } from './ui/icons';
 import { scrambleIn } from './ui/labelCard';
 import { renderResult, renderSkeleton } from './ui/result';
 import { STYLE_MENU_ENABLED, THEMES, DEFAULT_THEME, themeOf } from './ui/themes';
-import { getHistory, isSaved, onHistoryChange, saveSettings, selectionOf, settings, toggleSaved } from './ui/state';
+import { getCurrent, getHistory, isSaved, onHistoryChange, saveSettings, selectionOf, setCurrent, settings, toggleSaved } from './ui/state';
 import { toast } from './ui/toast';
 
 setLang(settings.lang);
@@ -103,6 +103,8 @@ const atlas = $('#atlas');
 const wrap = $('#label-wrap');
 const history = mountHistory((record) => {
   current = record;
+  // 从历史里选中的记录成为该国的当前结果，刷新后仍停留在它上面
+  setCurrent(record.country, optionsKey(record.country), record);
   void switchCountry(record.country, { generate: false });
 });
 
@@ -203,6 +205,31 @@ async function renderSubRegion() {
 
 /* ---------- 生成 ---------- */
 
+function optionsOf(code: CountryCode): GenerateOptions {
+  const s = selectionOf(code);
+  return { region: s.region, subRegion: s.subRegion, variant: s.variant, identity: settings.identity, card: settings.card };
+}
+
+function optionsKey(code: CountryCode): string {
+  return JSON.stringify(optionsOf(code));
+}
+
+/** 有缓存且生成参数没变就原样恢复，否则才生成新的 */
+function restoreOrGenerate() {
+  const cached = getCurrent(settings.country, optionsKey(settings.country));
+  if (cached) {
+    try {
+      current = cached;
+      showCurrent();
+      return;
+    } catch (err) {
+      // 旧版本存下的数据结构可能已不兼容，渲染失败就当没有缓存
+      console.warn(err);
+    }
+  }
+  void generate();
+}
+
 async function generate() {
   const mine = ++ticket;
   const btn = $('#btn-generate');
@@ -210,16 +237,12 @@ async function generate() {
   // 命中缓存时不闪骨架：超过 180ms 才显示
   const skeletonTimer = window.setTimeout(() => mine === ticket && (wrap.innerHTML = renderSkeleton()), 180);
   try {
-    const s = sel();
-    const record = await generateRecord(settings.country, {
-      region: s.region,
-      subRegion: s.subRegion,
-      variant: s.variant,
-      identity: settings.identity,
-      card: settings.card,
-    });
+    const code = settings.country;
+    const opts = optionsOf(code);
+    const record = await generateRecord(code, opts);
     if (mine !== ticket) return;
     current = record;
+    setCurrent(code, JSON.stringify(opts), record);
     showCurrent();
   } catch (err) {
     if (mine !== ticket) return;
@@ -246,7 +269,7 @@ async function switchCountry(code: CountryCode, opts: { generate: boolean } = { 
   renderCountries();
   renderVariant();
   atlas.innerHTML = '';
-  if (opts.generate) void generate();
+  if (opts.generate) restoreOrGenerate();
   else showCurrent();
   await loadAtlas();
 }
@@ -452,5 +475,5 @@ onHistoryChange(renderSaveButton);
 applyTheme();
 applyI18n();
 renderVariant();
-void generate();
+restoreOrGenerate();
 void loadAtlas();
