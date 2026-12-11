@@ -75,9 +75,9 @@ interface UsState extends NamedEntry {
   area_codes: number[];
 }
 
-let taxFreeCodes: Promise<string[]> | null = null;
+// 不在这里再做一层缓存：loadData 已按文件缓存，且构建期要靠每次调用 loadData 记录页面需要预加载的文件
 const loadTaxFreeCodes = () =>
-  (taxFreeCodes ??= loadData<{ regions: { value: string }[] }>('us-taxfree/index.json').then((d) => d.regions.map((r) => r.value)));
+  loadData<{ regions: { value: string }[] }>('us-taxfree/index.json').then((d) => d.regions.map((r) => r.value));
 
 async function usRegions(): Promise<RegionGroup[]> {
   const [us, free] = await Promise.all([
