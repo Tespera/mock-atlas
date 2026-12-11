@@ -9,7 +9,10 @@ export const SITE_NAME = 'MockAtlas';
  */
 export const ANALYTICS = {
   host: 'atlas.are.ink',
-  umamiWebsiteId: '',
+  umamiWebsiteId: '2c5c4d99-1e64-4735-b3b2-bc53ffcb488c',
   umamiSrc: 'https://cloud.umami.is/script.js',
-  gaMeasurementId: '',
+  gaMeasurementId: 'G-LJBFR1QVKP',
 };
+
+/** Google Search Console 所有权验证（网址前缀资源 https://atlas.are.ink/）。验证通过后也要一直保留，删掉会失去验证 */
+export const GOOGLE_SITE_VERIFICATION = 'T2_-CgTJgzJcu7SAlRtj-tn1gYHAfl51G6334y9iLB8';

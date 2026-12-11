@@ -2,6 +2,7 @@
  * 只在构建静态页面时运行：区域数量、样例数据、结构化数据都从真实生成逻辑里取，
  * 页面上写的数字和样例永远与工具实际输出一致。
  */
+import { recordLoads } from '../core/data';
 import { COUNTRIES, countryOf, generateRecord } from '../core/registry';
 import type { AddressRecord, CountryCode, RegionGroup } from '../core/types';
 import { countRegions } from '../ui/atlas';
@@ -33,6 +34,33 @@ export function samplesOf(code: CountryCode, region = 'RANDOM', count = 5): Prom
       return out;
     })();
     sampleCache.set(key, task);
+  }
+  return task;
+}
+
+/**
+ * 页面首次打开就一定会请求的数据文件，写进 <link rel="preload"> 让浏览器和页面脚本并行下载，
+ * 不必等脚本执行后再一个个去要。按默认设置（身份、银行卡开启）多生成几次取交集：
+ * 每次都用到的（地区目录、姓名库等）才预加载，随机抽中的单个地区文件不预加载。
+ */
+const preloadCache = new Map<string, Promise<string[]>>();
+
+export function preloadsOf(code: CountryCode, region = 'RANDOM'): Promise<string[]> {
+  const key = `${code}:${region}`;
+  let task = preloadCache.get(key);
+  if (!task) {
+    task = (async () => {
+      let common: Set<string> | undefined;
+      for (let i = 0; i < 6; i++) {
+        const { files } = await recordLoads(async () => {
+          await countryOf(code).loadRegions();
+          await generateRecord(code, { region, subRegion: '', variant: 'zh', identity: true, card: true });
+        });
+        common = common ? new Set([...common].filter((f: string) => files.has(f))) : files;
+      }
+      return [...(common ?? [])].sort();
+    })();
+    preloadCache.set(key, task);
   }
   return task;
 }

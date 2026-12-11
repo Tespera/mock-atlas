@@ -8,7 +8,7 @@ import type { Lang } from '../ui/i18n';
 import { flag } from '../ui/flags';
 import { GUIDES } from '../site/guides';
 import { homeCopy, homeFaq, pluralEn } from '../site/copy';
-import { faqLd, regionCountOf, webAppLd } from '../site/build';
+import { faqLd, preloadsOf, regionCountOf, webAppLd } from '../site/build';
 import { countryPath, homePath, taxFreePath } from '../site/routes';
 
 interface Props {
@@ -48,10 +48,12 @@ const features = zh
       ['History and export', 'Save records and export them as CSV or JSON; everything stays in your browser.'],
     ];
 
+// 首次访问的人默认看到美国；回访用户沿用上次的国家，预加载不命中也只是多一次并行下载
+const preloads = await preloadsOf('US');
 const jsonLd = [webAppLd({ lang, name: 'MockAtlas', description: copy.description, path }), faqLd(faq)];
 ---
 
-<Base lang={lang} title={copy.title} description={copy.description} path={path} jsonLd={jsonLd}>
+<Base lang={lang} title={copy.title} description={copy.description} path={path} jsonLd={jsonLd} preloads={preloads}>
   <App lang={lang} code="US" home path={path}>
     <article class="guide">
       <header class="guide-head">

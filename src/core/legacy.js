@@ -27,33 +27,21 @@ function ensureNameArray(maybeList) {
 // Generate US address
 export async function generateUSAddress(selectedState = 'RANDOM') {
   try {
-    const usData = await loadData('data/usData.json');
-    const namesData = await loadData('data/namesData.json');
-    // Real street-level address samples (OpenAddresses), merged into single file.
-    // Structure: { states_available: [...], states_missing: [...], data: { [stateCode]: Address[] } }
-    let usReal = null;
-    try {
-      usReal = await loadData('data/usRealAddresses.json');
-    } catch (e) {
-      usReal = null;
+    // 真实地址（OpenAddresses）按州拆分：先读索引定州，再只下载该州的文件（见 site/shards.ts）
+    const [usData, namesData, usRealIndex] = await Promise.all([
+      loadData('data/usData.json'),
+      loadData('data/namesData.json'),
+      loadData('us-real/index.json'),
+    ]);
+    const realStates = usRealIndex.regions.map((r) => r.value);
+    if (realStates.length === 0) {
+      throw new Error('No US real-address states available');
     }
-    if (!usReal || !usReal.data || typeof usReal.data !== 'object') {
-      throw new Error('usRealAddresses data not available');
-    }
-    
+
     // Select state
     let stateCode = selectedState;
     if (selectedState === 'RANDOM') {
-      const realStates = usReal && Array.isArray(usReal.states_available) ? usReal.states_available : null;
-      if (realStates && realStates.length > 0) {
-        stateCode = randomElement(realStates);
-      } else {
-        const states = Object.keys(usReal.data).filter(code => Array.isArray(usReal.data[code]) && usReal.data[code].length > 0);
-        if (states.length === 0) {
-          throw new Error('No US real-address states available');
-        }
-        stateCode = randomElement(states);
-      }
+      stateCode = randomElement(realStates);
     }
     
     const state = usData.states[stateCode];
@@ -82,7 +70,7 @@ export async function generateUSAddress(selectedState = 'RANDOM') {
     // Generate email
     const email = generateEmail(firstName, lastName);
     
-    const realData = usReal.data[stateCode];
+    const realData = realStates.includes(stateCode) ? await loadData(`us-real/${stateCode}.json`) : null;
     if (!Array.isArray(realData) || realData.length === 0) {
       throw new Error(`No US real-address rows for state ${stateCode}`);
     }
@@ -543,15 +531,11 @@ export async function generateCAAddress(selectedProvince = 'RANDOM') {
 // Generate Japan address
 export async function generateJPAddress(selectedPrefecture = 'RANDOM') {
   try {
-    const jpData = await loadData('data/jpData.json');
-    let jpRealAreas = null;
-    try {
-      jpRealAreas = await loadData('data/jpRealAreas.json');
-    } catch (e) {
-      jpRealAreas = null;
-    }
-    const jpNamesData = await loadData('data/jpNamesData.json');
-    const namesData = await loadData('data/namesData.json');
+    const [jpData, jpNamesData, namesData] = await Promise.all([
+      loadData('data/jpData.json'),
+      loadData('data/jpNamesData.json'),
+      loadData('data/namesData.json'),
+    ]);
     
     // Filter prefectures based on selected prefecture
     let availablePrefectures = {};
@@ -656,7 +640,13 @@ export async function generateJPAddress(selectedPrefecture = 'RANDOM') {
     let postcode;
     let fullAddress;
 
-    const realRows = Array.isArray(jpRealAreas?.data) ? jpRealAreas.data : [];
+    // 邮编町域数据按都道府县拆分，只下载选中的那一个（见 site/shards.ts）
+    let realRows = [];
+    try {
+      realRows = await loadData(`jp-real/${prefectureKey}.json`);
+    } catch (e) {
+      realRows = [];
+    }
     const realCandidates = realRows.filter(r => r && r.prefecture === prefectureName);
     if (realCandidates.length > 0) {
       const r = randomElement(realCandidates);
@@ -721,14 +711,7 @@ export async function generateJPAddress(selectedPrefecture = 'RANDOM') {
 // Generate India address
 export async function generateINAddress(selectedState = 'RANDOM') {
   try {
-    const inData = await loadData('data/inData.json');
-    let inPinAreas = null;
-    try {
-      inPinAreas = await loadData('data/inPinAreas.json');
-    } catch (e) {
-      inPinAreas = null;
-    }
-    const namesData = await loadData('data/namesData.json');
+    const [inData, namesData] = await Promise.all([loadData('data/inData.json'), loadData('data/namesData.json')]);
     
     // Filter states based on selected state
     let availableStates = {};
@@ -798,7 +781,13 @@ export async function generateINAddress(selectedState = 'RANDOM') {
     let pin;
     let fullAddress;
 
-    const realRows = Array.isArray(inPinAreas?.data) ? inPinAreas.data : [];
+    // PIN 码数据按邦拆分，只下载选中的那一个（见 site/shards.ts）
+    let realRows = [];
+    try {
+      realRows = await loadData(`in-pin/${stateKey}.json`);
+    } catch (e) {
+      realRows = [];
+    }
     const targetNames = [normalizeText(stateNameEn), ...(stateAliases[stateKey] || [])];
     const realCandidates = realRows.filter(r => targetNames.includes(normalizeText(r.state)));
     if (realCandidates.length > 0) {
@@ -1041,16 +1030,14 @@ export async function generateTWAddress(selectedCounty = 'RANDOM') {
 // Generate tax-free US address (only from tax-free states)
 export async function generateTaxFreeAddress(selectedState = 'DE') {
   try {
-    const usData = await loadData('data/usData.json');
-    const namesData = await loadData('data/namesData.json');
-
     // Tax-free mode uses dedicated pool only; no county/zip mapping and no synthetic fallback.
-    const taxfreeData = await loadData('data/us_taxfree.min.json');
-
-    const pool = (taxfreeData && taxfreeData.data) || {};
-    const availableStates = Array.isArray(taxfreeData && taxfreeData.states_available)
-      ? taxfreeData.states_available.filter(code => Array.isArray(pool[code]) && pool[code].length > 0)
-      : Object.keys(pool).filter(code => Array.isArray(pool[code]) && pool[code].length > 0);
+    // 按州拆分：先读索引，选定州后只下载该州的文件
+    const [usData, namesData, taxfreeIndex] = await Promise.all([
+      loadData('data/usData.json'),
+      loadData('data/namesData.json'),
+      loadData('us-taxfree/index.json'),
+    ]);
+    const availableStates = taxfreeIndex.regions.map((r) => r.value);
 
     if (availableStates.length === 0) {
       throw new Error('No tax-free address data available');
@@ -1066,7 +1053,7 @@ export async function generateTaxFreeAddress(selectedState = 'DE') {
       throw new Error(`State ${stateCode} not found`);
     }
 
-    const stateRows = pool[stateCode];
+    const stateRows = await loadData(`us-taxfree/${stateCode}.json`);
     if (!Array.isArray(stateRows) || stateRows.length === 0) {
       throw new Error(`No tax-free rows for state ${stateCode}`);
     }

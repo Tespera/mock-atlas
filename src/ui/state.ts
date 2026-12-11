@@ -15,7 +15,11 @@ export interface Settings {
   identity: boolean;
   card: boolean;
   selections: Partial<Record<CountryCode, Selection>>;
+  /** 默认值版本：默认值改动时递增，把旧存档迁到新默认（见下方迁移） */
+  defaultsRev: number;
 }
+
+const DEFAULTS_REV = 2;
 
 const SETTINGS_KEY = 'mock-atlas:settings:v1';
 const HISTORY_KEY = 'mock-atlas:history:v1';
@@ -43,10 +47,19 @@ export const settings: Settings = read<Settings>(SETTINGS_KEY, {
   lang: navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en',
   theme: DEFAULT_THEME,
   country: 'US',
-  identity: false,
-  card: false,
+  identity: true,
+  card: true,
   selections: {},
+  defaultsRev: 0, // 故意不写当前版本：read() 会把旧存档合并到这里，旧存档缺这个字段时要能认出来
 });
+
+// rev 2：身份信息、银行卡改为默认开启。旧存档里的 false 绝大多数是当时的默认值而非主动关闭，
+// 统一迁到新默认；之后用户再关掉会随 defaultsRev 一起保存，不会被再次改回。
+if (settings.defaultsRev < 2) {
+  settings.identity = true;
+  settings.card = true;
+}
+settings.defaultsRev = DEFAULTS_REV;
 
 // 之前版本存下来的风格如果已被移除，回落到默认
 if (!THEMES.some((t) => t.id === settings.theme)) settings.theme = DEFAULT_THEME;

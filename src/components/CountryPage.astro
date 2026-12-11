@@ -11,7 +11,7 @@ import type { Lang } from '../ui/i18n';
 import { flag } from '../ui/flags';
 import { GUIDES, TAX_FREE_STATES } from '../site/guides';
 import { countryCopy, countryFaq, countryName, taxFreeCopy, taxFreeFaq } from '../site/copy';
-import { breadcrumbLd, faqLd, regionCountOf, regionsOf, samplesOf, webAppLd } from '../site/build';
+import { breadcrumbLd, faqLd, preloadsOf, regionCountOf, regionsOf, samplesOf, webAppLd } from '../site/build';
 import { countryPath, homePath, taxFreePath } from '../site/routes';
 
 interface Props {
@@ -31,6 +31,7 @@ const copy = taxFree ? taxFreeCopy(lang) : countryCopy(lang, code, regionCount);
 const faq = taxFree ? taxFreeFaq(lang) : countryFaq(lang, code, regionCount);
 const path = taxFree ? taxFreePath(lang) : countryPath(lang, code);
 const samples = await samplesOf(code, taxFree ? 'TAXFREE' : 'RANDOM');
+const preloads = await preloadsOf(code, taxFree ? 'TAXFREE' : 'RANDOM');
 
 const homeName = zh ? '首页' : 'Home';
 const crumbs = [
@@ -59,7 +60,7 @@ const jsonLd = [
 ];
 ---
 
-<Base lang={lang} title={copy.title} description={copy.description} path={path} jsonLd={jsonLd}>
+<Base lang={lang} title={copy.title} description={copy.description} path={path} jsonLd={jsonLd} preloads={preloads}>
   <App lang={lang} code={code} region={taxFree ? 'TAXFREE' : undefined} path={path}>
     <article class="guide">
       <header class="guide-head">

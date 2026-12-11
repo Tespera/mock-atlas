@@ -1,17 +1,6 @@
-// 冒烟测试：读本地 public/data，把每个国家 × 若干区域真实生成一遍并校验。
-import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-
-const dataDir = fileURLToPath(new URL('../public/data/', import.meta.url));
-globalThis.fetch = (async (url: string) => {
-  const file = String(url).split('/data/')[1];
-  try {
-    const body = await readFile(dataDir + file, 'utf8');
-    return { ok: true, status: 200, json: async () => JSON.parse(body) };
-  } catch {
-    return { ok: false, status: 404, json: async () => ({}) };
-  }
-}) as unknown as typeof fetch;
+// 冒烟测试：离线模式下 loadData 直接读本地数据源（拆分文件由 site/shards.ts 现算），
+// 把每个国家 × 若干区域真实生成一遍并校验。
+export {};
 
 const { COUNTRIES, generateRecord } = await import('../src/core/registry');
 

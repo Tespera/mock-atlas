@@ -77,7 +77,7 @@ interface UsState extends NamedEntry {
 
 let taxFreeCodes: Promise<string[]> | null = null;
 const loadTaxFreeCodes = () =>
-  (taxFreeCodes ??= loadData<{ states_available: string[] }>('us_taxfree.min.json').then((d) => d.states_available));
+  (taxFreeCodes ??= loadData<{ regions: { value: string }[] }>('us-taxfree/index.json').then((d) => d.regions.map((r) => r.value)));
 
 async function usRegions(): Promise<RegionGroup[]> {
   const [us, free] = await Promise.all([

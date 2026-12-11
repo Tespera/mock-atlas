@@ -30,18 +30,20 @@ pnpm smoke      # 用本地数据把每个国家 × 多个区域真实生成一�
 ## 结构
 
 ```
-public/data/        地址与姓名数据（按国家拆分、按需加载；构建时也从这里读取生成样例）
+public/data/        小体积数据（姓名库、各国区域表等），原样发布、按需加载
+data/               大体积真实地址库，不直接发布：构建时按一级区域拆成 /data/<库>/<区域>.json，
+                    页面先取地区目录（index.json），再只下载选中区域那一份（src/site/shards.ts）
 src/pages/          路由：/（中文首页）、/<国家>/、/us/tax-free/，英文版在 /en/ 下；robots.txt、llms.txt
 src/components/     App.astro（生成器骨架，构建时渲染）、CountryPage / HomePage（说明正文、样例、FAQ）
 src/site/           站点配置（域名、统计 ID）、路由、各国说明文案 guides.ts、页面文案 copy.ts、构建期数据
 src/main.ts         浏览器端：接管静态骨架，恢复 / 生成结果、复制、快捷键、历史
-src/core/           生成逻辑：legacy.js（9 国，移植自上游）、osm.ts（澳 / 韩 / 菲 / 土 / 挪）、ng.ts、
+src/core/           生成逻辑：legacy.js（9 国，移植自上游）、osm.ts（澳 / 韩 / 菲 / 土 / 挪，OSM 真实地址点）、ng.ts、
                     identity.ts（各国证件号）、card.ts（银行卡）、registry.ts（国家注册表）
 src/ui/             界面：sheet.ts（清单式）/ labelCard.ts（标签式）、区域图鉴、历史抽屉、i18n（中 / 英）、themes.ts（风格注册表）
 scripts/smoke.ts    冒烟测试
 ```
 
-新增国家：在 `public/data/` 放数据 → `osm.ts` 加一个 spec（或写独立生成器）→ `registry.ts` 注册 →
+新增国家：小数据放 `public/data/`，大地址库放 `data/` 并在 `src/site/shards.ts` 登记拆分方式 → `osm.ts` 加一个 spec（或写独立生成器）→ `registry.ts` 注册 →
 `identity.ts` 补证件号 → `ui/flags.ts` 补国旗 → `site/guides.ts` 补该国说明（格式、邮编、电话、数据来源）。
 国家页、站点地图、llms.txt 会随注册表自动生成。
 
