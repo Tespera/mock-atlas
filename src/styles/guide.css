@@ -6,7 +6,9 @@
 a.brand { color: inherit; text-decoration: none; }
 a.chip-btn { text-decoration: none; }
 
-.guide { margin-top: 64px; display: grid; gap: 48px; color: var(--text); }
+/* 列宽用 minmax(0, 1fr)：默认的 auto 列会被最宽的内容（如首页国家目录表）撑开，手机上整页左右晃；
+   限住列宽后，宽表格在自己的 .table-wrap 里横向滚动 */
+.guide { margin-top: 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; color: var(--text); }
 .guide-head { display: grid; gap: 12px; }
 
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--faint); }
@@ -71,7 +73,20 @@ html[data-compact] .guide h1 { font-size: 26px; }
 html[data-compact] .guide .lead { font-size: 15.5px; }
 @media (max-width: 640px) {
   .facts { grid-template-columns: minmax(0, 1fr); }
-  table.samples td, table.samples th { padding-left: 12px; padding-right: 12px; }
+  /* 表格在手机上放不下多列（邮编说明会被挤成一列两三个字）：每行改成一张卡片，
+     第一格作标题，其余格前面用 data-label 标出列名 */
+  table.samples thead { display: none; }
+  table.samples, table.samples tbody, table.samples tr { display: block; }
+  table.samples tr { padding: 14px 14px; border-bottom: 1px solid var(--line); }
+  table.samples tr:last-child { border-bottom: 0; }
+  table.samples td { display: block; padding: 0; border: 0; white-space: normal; }
+  table.samples td + td { margin-top: 6px; }
+  /* 列名悬挂在左侧；格子内容保持一段（不用 grid，否则「50 州」这类混排会被拆成两项） */
+  table.samples td[data-label] {
+    position: relative; padding-left: calc(5.5em + 12px); white-space: normal;
+    font-size: 13.5px; color: var(--mute);
+  }
+  table.samples td[data-label]::before { content: attr(data-label); position: absolute; left: 0; color: var(--faint); }
 }
 
 /* 404 */

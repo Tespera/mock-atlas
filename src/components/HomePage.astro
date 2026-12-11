@@ -97,11 +97,13 @@ const jsonLd = [webAppLd({ lang, name: 'MockAtlas', description: copy.descriptio
                         {r.name}
                       </a>
                     </td>
-                    <td>
+                    <td data-label={zh ? '可选区域' : 'Regions'}>
                       <span class="mono">{r.regions}</span> {r.regionTitle}
                     </td>
-                    <td>{r.postcode}</td>
-                    <td>{r.real ? (zh ? '真实地址数据' : 'Real address data') : zh ? '按格式合成' : 'Synthesised'}</td>
+                    <td data-label={zh ? '邮编' : 'Postcode'}>{r.postcode}</td>
+                    <td data-label={zh ? '地址' : 'Addresses'}>
+                      {r.real ? (zh ? '真实地址数据' : 'Real address data') : zh ? '按格式合成' : 'Synthesised'}
+                    </td>
                   </tr>
                 ))
               }

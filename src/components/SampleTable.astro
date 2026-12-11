@@ -26,8 +26,8 @@ const note =
           records.map((r) => (
             <tr>
               <td>{fullName(r)}</td>
-              <td>{r.fullAddress}</td>
-              <td class="mono">{r.phone}</td>
+              <td data-label={head[1]}>{r.fullAddress}</td>
+              <td class="mono" data-label={head[2]}>{r.phone}</td>
             </tr>
           ))
         }

@@ -99,8 +99,8 @@ const jsonLd = [
                   {TAX_FREE_STATES.map((s) => (
                     <tr>
                       <td>{stateNames.get(s.code)}</td>
-                      <td class="mono">{s.code}</td>
-                      <td>{s.note[lang]}</td>
+                      <td class="mono" data-label={zh ? '缩写' : 'Code'}>{s.code}</td>
+                      <td data-label={zh ? '销售税情况' : 'Sales tax'}>{s.note[lang]}</td>
                     </tr>
                   ))}
                 </tbody>
