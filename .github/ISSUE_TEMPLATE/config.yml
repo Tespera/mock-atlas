@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Use MockAtlas online / 在线使用
+    url: https://atlas.are.ink/en/
+    about: The generator itself, no install needed. 生成器本体，打开即用。
+  - name: Security vulnerability / 安全漏洞
+    url: https://github.com/Tespera/mock-atlas/security/advisories/new
+    about: Report privately, please don't open a public issue. 请私下报告，不要公开提 issue。

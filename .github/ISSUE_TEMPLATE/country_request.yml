@@ -1,0 +1,23 @@
+name: Country request / 申请新国家
+description: Ask for a new country or region, or better data for an existing one. 申请新增国家 / 地区，或改进现有国家的数据。
+labels: [country]
+body:
+  - type: input
+    id: country
+    attributes:
+      label: Country or region / 国家或地区
+      placeholder: e.g. France
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need it for / 用途
+      description: What are you testing, and which fields matter (postcode format, ID number, phone)? 你在测什么，哪些字段最重要？
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Data sources / 数据来源
+      description: Open data for real addresses or postcodes, and the official address format, if you know them. 如果知道，请附上真实地址或邮编的开放数据、官方地址格式说明。

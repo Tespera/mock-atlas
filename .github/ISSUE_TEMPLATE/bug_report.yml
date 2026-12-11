@@ -1,0 +1,39 @@
+name: Bug report / 问题反馈
+description: Wrong data format, a broken page or something that doesn't work. 数据格式不对、页面异常或功能失效。
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / 发生了什么
+      description: What you did, what you expected, and what happened instead. 你做了什么、期望什么、实际发生了什么。
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page URL / 页面地址
+      placeholder: https://atlas.are.ink/en/jp/
+    validations:
+      required: true
+  - type: textarea
+    id: record
+    attributes:
+      label: Generated record / 生成的记录
+      description: If the data is wrong, paste the record (press C to copy all). 如果是数据问题，贴上那条记录（按 C 复制全部）。
+      render: text
+  - type: dropdown
+    id: env
+    attributes:
+      label: Where / 使用环境
+      options:
+        - Desktop browser / 桌面浏览器
+        - Mobile browser / 手机浏览器
+        - Installed app (PWA) / 已安装的应用
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS / 浏览器与系统
+      placeholder: e.g. Chrome 143 on macOS, Safari on iOS 26

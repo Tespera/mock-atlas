@@ -1,87 +1,147 @@
-# MockAtlas
+<p align="center">
+  <a href="https://atlas.are.ink/en/"><img src="docs/assets/hero.webp" alt="MockAtlas random address generator: a generated United States test address with name, street, city, state, ZIP code, phone and email, the list of 15 countries, the US tax-free states group, and a Japanese address on a phone" width="100%" /></a>
+</p>
 
-全球测试地址生成器：15 个国家 / 地区的地址、姓名、电话、邮箱，可选身份证件号与银行卡测试数据。
-线上地址：<https://atlas.are.ink>。静态站、零后端，地址等数据在浏览器里随机生成，不上传。
+<h1 align="center">MockAtlas: random address generator for 15 countries</h1>
 
-## 运行
+<p align="center">
+  <a href="https://atlas.are.ink/en/"><img src="https://img.shields.io/website?url=https%3A%2F%2Fatlas.are.ink&label=atlas.are.ink&up_message=online&color=f54e00" alt="Live site: atlas.are.ink" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Tespera/mock-atlas?color=blue" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/countries-15-26251e" alt="15 countries and regions" />
+  <img src="https://img.shields.io/badge/backend-none-2ea44f" alt="No backend: runs in the browser" />
+  <img src="https://img.shields.io/badge/PWA-offline-5a0fc8" alt="Installable PWA that works offline" />
+  <img src="https://img.shields.io/badge/built%20with-Astro-ff5d01" alt="Built with Astro" />
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="https://atlas.are.ink/en/"><b>Open the generator</b></a> ·
+  <a href="#supported-countries">Countries</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="docs/development.md">Development</a>
+</p>
+
+**MockAtlas** is a free, open-source **random address generator** for software development and testing. It creates realistic test addresses in each country's real format for **15 countries and regions**: the United States, Canada, the United Kingdom, Germany, Norway, Australia, Japan, South Korea, Taiwan, Hong Kong, Singapore, India, the Philippines, Türkiye and Nigeria. Every record comes with a name, phone number and email, plus optional **ID numbers with valid check digits** and **Luhn-valid test card numbers**. Eight countries use **real street addresses from OpenStreetMap and OpenAddresses** that you can check on a map. Everything is generated in your browser: no sign-up, no server, nothing uploaded.
+
+**Use it online: [atlas.are.ink](https://atlas.are.ink/en/)** (English) · [中文版](https://atlas.are.ink/)
+
+## Highlights
+
+- **15 countries, each in its own format.** Japanese addresses run from postcode to block number, Korean names put the family name first, UK postcodes look like `M7 3DR`, Canadian ones like `T6L 7S2`. Each country page explains the format it follows.
+- **Real addresses where it matters.** US, UK, Canada, Norway, Australia, South Korea, the Philippines and Türkiye use real address points (street, house number, postcode) from OpenStreetMap and OpenAddresses, with a **View on map** link to check them.
+- **Filter by state, province or county.** 418 regions in total, with search. The US has a one-click **tax-free states** group (Alaska, Delaware, Montana, New Hampshire, Oregon).
+- **The whole test identity.** Name, gender, age, phone with a matching area code, email, date of birth, a national ID number in the right format (SSN, NINO, SIN, My Number, Aadhaar, NRIC and more) and a test card (Visa, Mastercard, Amex, Discover).
+- **Copy one field or the whole record.** Keyboard first: `Space` generate, `C` copy all, `S` save, `/` search regions, `H` history.
+- **History and export.** Save the records you need and export them as **CSV or JSON**. History stays in your browser.
+- **Private by design.** A static site with no backend. Data is generated client-side and never leaves your device.
+- **Installable and offline.** Install it as an app (PWA). Once installed, a country's full data set downloads in the background, so it keeps working without a connection.
+- **English and Chinese** interface, with a Chinese or English address option for Hong Kong.
+
+## Supported countries
+
+Each link opens that country's generator with a short guide to its address, postcode and phone formats.
+
+| Country / region | Generator | Regions | Address data | ID number |
+| --- | --- | --- | --- | --- |
+| 🇺🇸 United States | [US address generator](https://atlas.are.ink/en/us/) · [tax-free states](https://atlas.are.ink/en/us/tax-free/) | 50 states | Real addresses (OpenAddresses) | SSN |
+| 🇨🇦 Canada | [Canada address generator](https://atlas.are.ink/en/ca/) | 13 provinces | Real address points (OSM) | SIN |
+| 🇬🇧 United Kingdom | [UK address generator](https://atlas.are.ink/en/uk/) | 4 nations | Real address points (OSM) | National Insurance number |
+| 🇩🇪 Germany | [Germany address generator](https://atlas.are.ink/en/de/) | 16 states | Local format, real place names | Steuer-ID |
+| 🇳🇴 Norway | [Norway address generator](https://atlas.are.ink/en/no/) | 15 counties | Real address points (OSM) | Fødselsnummer (official test range) |
+| 🇦🇺 Australia | [Australia address generator](https://atlas.are.ink/en/au/) | 8 states | Real address points (OSM) | Tax File Number |
+| 🇯🇵 Japan | [Japan address generator](https://atlas.are.ink/en/jp/) | 47 prefectures | Real postcodes and town areas (Japan Post) | My Number |
+| 🇰🇷 South Korea | [South Korea address generator](https://atlas.are.ink/en/kr/) | 17 provinces | Real address points (OSM) | Resident Registration Number |
+| 🇹🇼 Taiwan | [Taiwan address generator](https://atlas.are.ink/en/tw/) | 22 counties | Local format, real place names | National ID |
+| 🇭🇰 Hong Kong | [Hong Kong address generator](https://atlas.are.ink/en/hk/) | 3 regions | Local format, Chinese or English | HKID |
+| 🇸🇬 Singapore | [Singapore address generator](https://atlas.are.ink/en/sg/) | 5 regions | Local format, real place names | NRIC / FIN |
+| 🇮🇳 India | [India address generator](https://atlas.are.ink/en/in/) | 30 states | Real PIN codes and post offices (India Post) | Aadhaar |
+| 🇵🇭 Philippines | [Philippines address generator](https://atlas.are.ink/en/ph/) | 71 provinces | Real address points (OSM) | PhilSys ID |
+| 🇹🇷 Türkiye | [Türkiye address generator](https://atlas.are.ink/en/tr/) | 80 provinces | Real address points (OSM) | T.C. Kimlik No. |
+| 🇳🇬 Nigeria | [Nigeria address generator](https://atlas.are.ink/en/ng/) | 37 states | Partly OSM, partly local format | NIN |
+
+"Local format" means real place names with random house numbers that don't belong to real households. Names, phone numbers, emails, ID numbers and card numbers are always random, for every country.
+
+## Who it's for
+
+- **Developers** filling sign-up, checkout and shipping forms while building and debugging.
+- **QA engineers** testing address parsing, validation and postcode rules across countries.
+- **Designers and localisation teams** checking how long names, CJK addresses and family-name-first order fit a layout.
+- **Demo and staging environments** that need realistic-looking data instead of `John Doe, 123 Main St`.
+
+> [!IMPORTANT]
+> MockAtlas is for testing and development. Don't use it to impersonate anyone, submit false information, or get around identity, tax or payment checks. Test card numbers only pass the Luhn check: there is no issuing bank behind them, so they can't make a payment.
+
+## How it works
+
+MockAtlas is a static [Astro](https://astro.build/) site hosted on Cloudflare Pages. There is no server-side code:
+
+1. The home page and every country page are pre-rendered at build time in English and Chinese, with the format guide, sample table and FAQ in plain HTML for readers and search engines.
+2. Large address databases are split by top-level region at build time. When you pick a region, the browser downloads only that region's file (about 60 KB on average) and generates the record locally.
+3. ID numbers use each country's real structure and check-digit algorithm, and card numbers use the Luhn algorithm, so they pass format validation while matching no real person or account.
+4. A Workbox service worker caches pages and data, which is what makes the installed app work offline.
+
+## FAQ
+
+### What is MockAtlas?
+
+MockAtlas is a free, open-source web tool that generates random but realistic test addresses for 15 countries and regions, together with names, phone numbers, emails, optional ID numbers and test card numbers. It runs entirely in the browser at [atlas.are.ink](https://atlas.are.ink/en/).
+
+### Are the generated addresses real?
+
+For the US, the UK, Canada, Norway, Australia, South Korea, the Philippines and Türkiye, the street, house number and postcode come from real address points in OpenStreetMap or OpenAddresses, so they exist on a map. Japan and India use real postcodes and localities with random block or house numbers. Germany, Taiwan, Hong Kong and Singapore are synthesised in the local format from real place names. People's names, phone numbers and emails are always random and don't belong to anyone.
+
+### Which US states are tax-free?
+
+Alaska, Delaware, Montana, New Hampshire and Oregon have no statewide sales tax. The [US tax-free state address generator](https://atlas.are.ink/en/us/tax-free/) creates addresses only in those five states.
+
+### Are the ID numbers and credit card numbers valid?
+
+They are valid in format only. ID numbers follow each country's structure and check digit (for example the Korean RRN, Turkish T.C. Kimlik or Singapore NRIC checksum), and US SSNs use the area range of the chosen state while avoiding well-known example numbers. Norwegian numbers use the official synthetic test range. Card numbers pass the Luhn check but have no issuing bank. None of them belongs to a real person or account.
+
+### Is my data uploaded anywhere?
+
+No. Records are generated in your browser, and saved history stays in your browser's local storage. The site only collects anonymous visit statistics.
+
+### Is it free? Do I need an account?
+
+It is free, with no account, no sign-up and no usage limit.
+
+### Can I export addresses in bulk?
+
+Yes. Save the records you want to history, then export them as CSV or JSON from the history panel.
+
+### Does it work offline?
+
+Yes, as an installed app. Install MockAtlas from your browser (it's a PWA). Pages and scripts are cached, and when you open a country in the installed app its full data set downloads in the background, so every region of that country works offline. In a normal browser tab, regions you have already viewed work offline.
+
+### Is there an API or a library?
+
+No. MockAtlas is a web tool for people. If you need test data inside code, use a data library such as Faker. MockAtlas is the better fit when you need real-format addresses for a specific country, real address points you can verify on a map, or a quick record to paste into a form.
+
+### Can I self-host it?
+
+Yes. It is a static site: run `pnpm install && pnpm build` and serve the `dist/` folder from any static host. See [docs/development.md](docs/development.md).
+
+## Run locally
+
+Requires Node.js 24 (see `.node-version`) and pnpm.
 
 ```bash
+git clone https://github.com/Tespera/mock-atlas.git
+cd mock-atlas
 pnpm install
-pnpm dev        # 开发（Astro）
-pnpm build      # 类型检查 + 构建静态站到 dist/
-pnpm preview    # 本地预览构建产物
-pnpm smoke      # 用本地数据把每个国家 × 多个区域真实生成一遍并校验
-pnpm icons      # 改了 public/favicon.svg 后重新生成各尺寸图标（产物提交到 public/）
+pnpm dev      # http://localhost:4321
+pnpm build    # type-check and build the static site to dist/
+pnpm smoke    # generate every country × several regions from local data and validate
 ```
 
-## 风格
+Project structure, adding a country, the PWA and deployment are covered in [docs/development.md](docs/development.md) (Chinese). Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-默认且唯一对外的风格是 **暖白**（编辑部式面板，参考 Cursor 的设计语言）。风格菜单默认隐藏，网址后加 `?styles` 可打开，切换其他保留风格：
+## Data sources and license
 
-- **明亮 / 深色 / 紧凑**（实用清单式）：每个字段一行「标签 + 值 + 复制按钮」，按钮始终可见，点完原地变成「已复制」；值是普通文本，可直接框选。紧凑为单列高密度版。系统字体、无装饰动画。
-- **瑞士 / 邮件标签**：偏展示的版式，保留。
+- Address data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL 1.0), and [OpenAddresses](https://openaddresses.io).
+- Japanese postcodes from Japan Post; Indian PIN codes from India Post.
+- Address and name data and the generation logic for seven countries are ported from [hotbob011/real-random-taxfree-address](https://github.com/hotbob011/real-random-taxfree-address) (MIT).
+- Flags from [country-flag-icons](https://github.com/catamphetamine/country-flag-icons) (MIT).
 
-另外整页禁用了橡皮筋回弹（`overscroll-behavior: none`）。
-
-## 国家
-
-美国（50 州，免税州 AK / DE / MT / NH / OR 置顶并标记）、加拿大、英国、德国、挪威、澳大利亚、日本、韩国、
-中国台湾、中国香港、新加坡、印度、菲律宾、土耳其、尼日利亚。
-
-## 结构
-
-```
-public/data/        小体积数据（姓名库、各国区域表等），原样发布、按需加载
-data/               大体积真实地址库，不直接发布：构建时按一级区域拆成 /data/<库>/<区域>.json，
-                    页面先取地区目录（index.json），再只下载选中区域那一份（src/site/shards.ts）
-src/pages/          路由：/（中文首页）、/<国家>/、/us/tax-free/，英文版在 /en/ 下；robots.txt、llms.txt
-src/components/     App.astro（生成器骨架，构建时渲染）、CountryPage / HomePage（说明正文、样例、FAQ）
-src/site/           站点配置（域名、统计 ID）、路由、各国说明文案 guides.ts、页面文案 copy.ts、构建期数据
-src/main.ts         浏览器端：接管静态骨架，恢复 / 生成结果、复制、快捷键、历史
-src/core/           生成逻辑：legacy.js（7 国，移植自上游）、osm.ts（英 / 加 / 澳 / 韩 / 菲 / 土 / 挪，OSM 真实地址点）、ng.ts、
-                    identity.ts（各国证件号）、card.ts（银行卡）、registry.ts（国家注册表）
-src/ui/             界面：sheet.ts（清单式）/ labelCard.ts（标签式）、区域图鉴、历史抽屉、i18n（中 / 英）、themes.ts（风格注册表）
-scripts/smoke.ts    冒烟测试
-scripts/osm/        从 OpenStreetMap 抽样英国、加拿大地址点的脚本（重新抽样：python3 -I scripts/osm/fetch_uk_ca.py）
-```
-
-新增国家：小数据放 `public/data/`，大地址库放 `data/` 并在 `src/site/shards.ts` 登记拆分方式 → `osm.ts` 加一个 spec（或写独立生成器）→ `registry.ts` 注册 →
-`identity.ts` 补证件号 → `ui/flags.ts` 补国旗 → `site/guides.ts` 补该国说明（格式、邮编、电话、数据来源）。
-国家页、站点地图、llms.txt 会随注册表自动生成。
-
-`site/guides.ts` 描述的是「本工具生成的数据」：改生成逻辑或换数据源时要同步改，页面上的说法必须和实际输出一致。
-
-## 安装为应用（PWA）
-
-- 应用清单按语言各一份（`/manifest.webmanifest`、`/en/manifest.webmanifest`），图标以 `public/favicon.svg` 为唯一来源。
-- Service Worker 在构建结束时由 Workbox 生成（`src/site/serviceWorker.ts`）：页面联网优先、断网用看过的版本；脚本样式预缓存；
-  地址数据先用缓存再后台更新。网页版只缓存看过的区域；以已安装的 App 打开时，进入某国后在后台补齐该国全部数据
-  （清单 `/data/offline.json` 构建时由真实生成逻辑推出），断网后该国任一区域和「随机」都能生成。开发模式下不注册。
-
-## 关于身份与银行卡数据
-
-- 证件号全部随机生成，格式与校验位合规，不对应任何真实身份。
-- 美国 SSN 与原站一致：区号按州取 `usData.json` 的 `ssn_area_range`，没有区段数据的州随机取 1–899（排除 666），并避开几个公开示例号；挪威出生号使用税务局规定的合成号段（月份 +80）。
-- 银行卡仅通过 Luhn 校验，没有真实发卡行，无法用于支付。
-
-## 部署
-
-部署在 Cloudflare Pages，连接本仓库，推送到 `main` 自动构建发布：
-
-- 构建命令 `pnpm build`，输出目录 `dist`，Node 版本由 `.node-version` 指定。
-- 自定义域名 `atlas.are.ink`（阿里云 DNS 上一条 CNAME 指向 `<项目名>.pages.dev`）。
-- 缓存与安全响应头见 `public/_headers`；pages.dev 默认域名带 `noindex`，避免与正式域名重复收录。
-- 访问统计（Umami、Google Analytics）的 ID 填在 `src/site/config.ts`，只在正式域名上加载。
-
-旧地址 `are.ink/mock-atlas/`（GitHub Pages）由 `.github/workflows/deploy.yml` 发布跳转页，需手动运行。
-
-## 数据来源与许可
-
-完整的第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。上游移植自提交 `06dc76d`（2026-03-28）。
-
-
-- 美国 / 加 / 英 / 德 / 日 / 印 / 台 / 港 / 新 / 澳 / 韩 / 菲 / 土 / 尼的地址与姓名数据，以及 9 个国家的生成逻辑，
-  来自 [hotbob011/real-random-taxfree-address](https://github.com/hotbob011/real-random-taxfree-address)（MIT）及其站点公开数据。
-- 地址数据来自 OpenStreetMap contributors（ODbL）与 OpenAddresses。
-- 挪威地址由 Overpass API 按县抽样自 OpenStreetMap（每县 600 条，共 8993 条），姓名库为自编。
-- 国旗：[country-flag-icons](https://github.com/catamphetamine/country-flag-icons)（MIT）。
+Full notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The code is released under the [MIT License](LICENSE). Address data derived from OpenStreetMap remains under the ODbL.
