@@ -14,7 +14,7 @@ interface NamedEntry {
   name: Localized & { ja?: string };
 }
 
-const RANDOM_OPTION: RegionOption = { value: 'RANDOM', label: { zh: '随机', en: 'Random' } };
+const RANDOM_OPTION: RegionOption = { value: 'RANDOM', label: { zh: '随机', en: 'Random' }, pick: true };
 
 const bySortKey = (a: RegionOption, b: RegionOption) => a.label.en.localeCompare(b.label.en);
 
@@ -87,15 +87,14 @@ async function usRegions(): Promise<RegionGroup[]> {
   const all = entriesToOptions(us.states);
   const taxfree = all.filter((o) => free.includes(o.value)).map((o) => ({ ...o, badge: 'taxfree' as const }));
   return [
+    { id: 'special', title: { zh: '快捷', en: 'Quick' }, items: [RANDOM_OPTION] },
     {
-      id: 'special',
-      title: { zh: '快捷', en: 'Quick' },
-      items: [
-        RANDOM_OPTION,
-        { value: 'TAXFREE', label: { zh: '随机免税州', en: 'Random tax-free' }, badge: 'taxfree' },
-      ],
+      id: 'taxfree',
+      title: { zh: '免税州', en: 'Tax-free states' },
+      note: { zh: '不征收州销售税', en: 'No state sales tax' },
+      tone: 'taxfree',
+      items: [{ value: 'TAXFREE', label: { zh: '随机免税州', en: 'Any tax-free state' }, badge: 'taxfree', pick: true }, ...taxfree],
     },
-    { id: 'taxfree', title: { zh: '免税州 · 无州销售税', en: 'Tax-free states · no sales tax' }, tone: 'taxfree', items: taxfree },
     { id: 'all', title: { zh: '其他各州', en: 'All other states' }, items: all.filter((o) => !free.includes(o.value)) },
   ];
 }

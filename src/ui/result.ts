@@ -1,11 +1,14 @@
 import type { AddressRecord } from '../core/types';
 import { renderLabel } from './labelCard';
+import { renderPanel } from './panel';
 import { renderSheet } from './sheet';
 import { themeOf, type ThemeId } from './themes';
 
 /** 按风格选择结果区的 DOM 结构 */
 export function renderResult(record: AddressRecord, theme: ThemeId): string {
-  return themeOf(theme).renderer === 'sheet' ? renderSheet(record) : renderLabel(record);
+  const renderer = themeOf(theme).renderer;
+  if (renderer === 'panel') return renderPanel(record);
+  return renderer === 'sheet' ? renderSheet(record) : renderLabel(record);
 }
 
 /** 与风格无关的加载骨架，颜色全部来自令牌 */

@@ -6,6 +6,7 @@ import './styles/drawer.css';
 import './styles/previews.css';
 import './styles/themes.css';
 import './styles/normal.css';
+import './styles/cream.css';
 
 import { COUNTRIES, countryOf, generateRecord, type GenerateOptions } from './core/registry';
 import type { AddressRecord, CountryCode, RegionGroup } from './core/types';
@@ -34,6 +35,7 @@ $('#app').innerHTML = `
 <div class="shell">
   <header class="topbar">
     <div class="brand"><span class="brand-mark">Mock<i>Atlas</i></span><span class="brand-sub" data-i18n="tagline"></span></div>
+    <p class="hint-line" id="hint-line"></p>
     <div class="top-actions">
       <div class="style-menu" ${STYLE_MENU_ENABLED ? '' : 'hidden'}>
         <button class="chip-btn" id="style-btn" type="button" aria-haspopup="menu" aria-expanded="false"><i class="sw"></i><span id="style-name"></span>${icons.chevron}</button>
@@ -44,35 +46,39 @@ $('#app').innerHTML = `
     </div>
   </header>
 
-  <nav class="rail" aria-label="countries">
+  <nav class="rail" id="rail" aria-label="countries">
     <p class="eyebrow" data-i18n="countries"></p>
+    <button class="rail-close icon-btn" type="button" data-action="close-sheet" aria-label="close">${icons.close}</button>
     <ul class="country-list" id="country-list"></ul>
   </nav>
 
   <main class="stage">
-    <div class="controls">
-      <button class="region-open" id="region-open" type="button"><small></small><b></b></button>
-      <div class="segmented" id="variant" hidden></div>
-      <label class="switch"><input type="checkbox" id="opt-identity" /><span class="track"></span><span class="lbl" data-i18n="identity"></span></label>
-      <label class="switch"><input type="checkbox" id="opt-card" /><span class="track"></span><span class="lbl" data-i18n="card"></span></label>
-    </div>
+    <div class="command-bar">
+      <div class="controls">
+        <button class="picker country-open" id="country-open" type="button"><small data-i18n="countryPicker"></small><b></b>${icons.chevron}</button>
+        <button class="picker region-open" id="region-open" type="button"><small></small><b></b>${icons.chevron}</button>
+        <div class="segmented" id="variant" hidden></div>
+        <label class="switch"><input type="checkbox" id="opt-identity" /><span class="track"></span><span class="lbl" data-i18n="identity"></span></label>
+        <label class="switch"><input type="checkbox" id="opt-card" /><span class="track"></span><span class="lbl" data-i18n="card"></span></label>
+      </div>
 
-    <div class="actions actions-bar">
-      <button class="btn-primary" id="btn-generate" type="button">${icons.refresh}<span data-i18n="generate"></span><kbd>Space</kbd></button>
-      <button class="btn-ghost" id="btn-copy" type="button">${icons.copy}<span data-i18n="copyAll"></span></button>
-      <button class="btn-ghost" id="btn-save" type="button" aria-pressed="false"></button>
+      <div class="actions actions-bar">
+        <button class="btn-primary" id="btn-generate" type="button">${icons.refresh}<span data-i18n="generate"></span><kbd>Space</kbd></button>
+        <button class="btn-ghost" id="btn-copy" type="button">${icons.copy}<span data-i18n="copyAll"></span></button>
+        <button class="btn-ghost" id="btn-save" type="button" aria-pressed="false"></button>
+      </div>
     </div>
 
     <div class="label-wrap" id="label-wrap" aria-live="polite"></div>
-    <p class="hint-line" id="hint-line"></p>
-    <p class="foot-note" data-i18n="footer"></p>
-    <p class="foot-note credits">
-      Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL) ·
-      <a href="https://openaddresses.io" target="_blank" rel="noopener noreferrer">OpenAddresses</a> ·
-      <a href="https://github.com/hotbob011/real-random-taxfree-address" target="_blank" rel="noopener noreferrer">real-random-taxfree-address</a> (MIT)
-    </p>
+    <footer class="site-foot">
+      <p class="foot-note" data-i18n="footer"></p>
+      <p class="foot-note credits">
+        Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL) ·
+        <a href="https://openaddresses.io" target="_blank" rel="noopener noreferrer">OpenAddresses</a> ·
+        <a href="https://github.com/hotbob011/real-random-taxfree-address" target="_blank" rel="noopener noreferrer">real-random-taxfree-address</a> (MIT)
+      </p>
+    </footer>
   </main>
-
   <aside class="atlas" id="atlas" aria-label="regions"></aside>
 </div>
 <div class="sheet-scrim" id="scrim"></div>
@@ -116,8 +122,8 @@ function applyI18n() {
   $('#hint-line').innerHTML = (
     [['Space', 'kGenerate'], ['C', 'kCopy'], ['S', 'kSave'], ['/', 'kSearch'], ['H', 'kHistory']] as [string, Key][]
   )
-    .map(([k, label]) => `<kbd>${k}</kbd> ${esc(t(label))}`)
-    .join(' &nbsp;·&nbsp; ');
+    .map(([k, label]) => `<span><kbd>${k}</kbd>${esc(t(label))}</span>`)
+    .join('');
   $('#tool-csv span').textContent = t('exportCsv');
   $('#tool-json span').textContent = t('exportJson');
   renderCountries();
@@ -131,6 +137,7 @@ function renderCountries() {
       <span class="idx mono">${String(i + 1).padStart(2, '0')}</span><span class="flag">${flag(c.code)}</span>
       <span class="nm">${esc(loc(c.name))}</span><span class="cd mono">${c.code}</span></button></li>`,
   ).join('');
+  $('#country-open b').innerHTML = `${flag(def().code)}<span>${esc(loc(def().name))}</span>`;
 }
 
 function renderVariant() {
@@ -244,6 +251,7 @@ async function generate() {
     current = record;
     setCurrent(code, JSON.stringify(opts), record);
     showCurrent();
+    $('.stage').scrollTop = 0; // 新结果从头看（暖白风格桌面端中间栏是独立滚动区）
   } catch (err) {
     if (mine !== ticket) return;
     console.error(err);
@@ -295,6 +303,8 @@ function renderStyleMenu() {
 
 function applyTheme() {
   document.documentElement.dataset.theme = settings.theme;
+  // 浏览器地址栏 / 状态栏颜色跟随当前风格的页面底色
+  $<HTMLMetaElement>('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
   syncCompact();
   renderStyleMenu();
 }
@@ -323,10 +333,12 @@ stylePop.addEventListener('click', (e) => {
 
 /* ---------- 事件 ---------- */
 
-const openAtlas = (open: boolean) => {
-  atlas.classList.toggle('open', open);
-  $('#scrim').classList.toggle('open', open);
+/** 窄屏下国家列表与区域图鉴都是底部抽屉，同一时间最多打开一个 */
+const openSheet = (sheet: HTMLElement | null) => {
+  for (const el of [atlas, $('#rail')]) el.classList.toggle('open', el === sheet);
+  $('#scrim').classList.toggle('open', !!sheet);
 };
+const openAtlas = (open: boolean) => openSheet(open ? atlas : null);
 
 async function copyAll() {
   if (!current) return;
@@ -342,7 +354,7 @@ function save() {
 
 async function copyField(el: HTMLElement) {
   const ok = await copyText(el.dataset.copy ?? '');
-  const row = el.closest<HTMLElement>('.row');
+  const row = el.closest<HTMLElement>('.row, .cell');
   if (row && ok) {
     // 清单式：按钮原地变成「已复制」，不用弹提示
     row.classList.add('copied');
@@ -361,7 +373,10 @@ document.addEventListener('click', (e) => {
   // 链接（地图核对等）交给浏览器处理，不触发复制
   if (target.closest('a[href]')) return;
   const country = target.closest<HTMLElement>('.country');
-  if (country) return void switchCountry(country.dataset.code as CountryCode);
+  if (country) {
+    openSheet(null);
+    return void switchCountry(country.dataset.code as CountryCode);
+  }
 
   const tile = target.closest<HTMLElement>('.tile');
   if (tile) {
@@ -385,10 +400,15 @@ document.addEventListener('click', (e) => {
   }
 
   const copyEl = target.closest<HTMLElement>('[data-copy]');
-  if (copyEl && wrap.contains(copyEl)) return void copyField(copyEl);
+  if (copyEl && wrap.contains(copyEl)) {
+    // 用户在格子里拖选文字时是想手动选一段，不触发整格复制
+    const picked = getSelection();
+    if (picked && !picked.isCollapsed && copyEl.contains(picked.anchorNode)) return;
+    return void copyField(copyEl);
+  }
 
   if (target.closest('[data-action="retry"]')) return void generate();
-  if (target.closest('[data-action="close-atlas"]') || target.closest('#scrim')) return openAtlas(false);
+  if (target.closest('[data-action="close-atlas"], [data-action="close-sheet"], #scrim')) return openSheet(null);
 });
 
 $('#btn-generate').addEventListener('click', () => void generate());
@@ -396,6 +416,7 @@ $('#btn-copy').addEventListener('click', () => void copyAll());
 $('#btn-save').addEventListener('click', save);
 $('#btn-history').addEventListener('click', () => history.toggle());
 $('#region-open').addEventListener('click', () => openAtlas(true));
+$('#country-open').addEventListener('click', () => openSheet($('#rail')));
 $('#btn-lang').addEventListener('click', () => {
   const next: Lang = getLang() === 'zh' ? 'en' : 'zh';
   settings.lang = next;

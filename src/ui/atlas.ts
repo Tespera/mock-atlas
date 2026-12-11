@@ -13,24 +13,28 @@ export function renderTiles(groups: RegionGroup[], selected: string, query: stri
     .map((g) => {
       const items = g.items.filter((o) => matches(o, q));
       if (!items.length) return '';
+      const real = items.filter((o) => !o.pick).length;
       const tiles = items
         .map(
           (o) => `
-        <button class="tile" type="button" data-value="${esc(o.value)}" ${o.badge ? `data-badge="${o.badge}"` : ''} aria-pressed="${o.value === selected}" style="--i:${i++}">
+        <button class="tile${o.pick ? ' pick' : ''}" type="button" data-value="${esc(o.value)}" ${o.badge ? `data-badge="${o.badge}"` : ''} aria-pressed="${o.value === selected}" style="--i:${i++}">
           ${o.badge ? `<span class="tag">${esc(t('taxFree'))}</span>` : ''}
-          <span class="hint mono">${esc(o.hint ?? (o.value === 'RANDOM' || o.value === 'TAXFREE' ? '∗' : ''))}</span>
+          <span class="hint mono">${esc(o.hint ?? (o.pick ? '∗' : ''))}</span>
           <span class="name">${esc(loc(o.label))}</span>
         </button>`,
         )
         .join('');
-      return `<section class="group" data-tone="${g.tone ?? ''}"><h3 class="group-title">${esc(loc(g.title))}</h3><div class="tiles">${tiles}</div></section>`;
+      return `<section class="group" data-id="${esc(g.id)}" data-tone="${g.tone ?? ''}">
+        <header class="group-head"><h3 class="group-title">${esc(loc(g.title))}</h3>${g.tone ? `<span class="group-count mono">${real}</span>` : ''}</header>
+        ${g.note ? `<p class="group-note">${esc(loc(g.note))}</p>` : ''}
+        <div class="tiles">${tiles}</div></section>`;
     })
     .join('');
   return html || `<p class="foot-note">${esc(t('noMatch'))}</p>`;
 }
 
 export const countRegions = (groups: RegionGroup[]) =>
-  groups.filter((g) => g.id !== 'special').reduce((n, g) => n + g.items.length, 0);
+  groups.reduce((n, g) => n + g.items.filter((o) => !o.pick).length, 0);
 
 export function renderAtlasShell(def: CountryDef, total: number): string {
   return `

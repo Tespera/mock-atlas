@@ -1,0 +1,394 @@
+/* ============ 暖白：编辑部式的安静工具感 ============
+   结构沿用 normal.css 的清单式风格，这里只覆盖配色、字体和细节。
+   原则：
+   - 暖奶油底 + 白卡片，层次只靠 1px 细线和白/奶油的明度差，不用投影。
+   - 橙色只给「生成」主按钮和品牌字标；选中态一律用墨色反白，不用橙色。
+   - 标题字重保持 400 + 负字距；所有数据值（邮编、电话、卡号…）走等宽字体。 */
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+html[data-theme='cream'] {
+  color-scheme: light;
+  /* 表面：ink-1 页面底、ink-2 卡片、ink-3 卡片内的次级面、ink-4 开关底轨 */
+  --ink-0: #efeee8; --ink-1: #f7f7f4; --ink-2: #ffffff; --ink-3: #fafaf7; --ink-4: #e6e5e0;
+  --line: #e6e5e0; --line-strong: #cfcdc4;
+  --text: #26251e; --mute: #5a5852; --faint: #737066;
+  --stamp: #f54e00; --stamp-deep: #d04200; --on-accent: #ffffff;
+  /* 免税标识用暖金；文字用的深一档以保证白底上可读 */
+  --gold: #9a661c; --gold-soft: #c08532;
+  --link: #26251e; --ok: #1f8a65; --danger: #cf2d56;
+  --paper: #ffffff; --paper-2: #fafaf7; --paper-ink: #26251e; --paper-mute: #5a5852; --paper-line: #e6e5e0;
+  /* 选中态（国家、区域）与「生成」同色，选中即是当前生成目标 */
+  --sel-bg: var(--stamp); --sel-fg: #ffffff; --sel-mute: rgba(255, 255, 255, 0.72);
+  --hover: rgba(38, 37, 30, 0.035); --hover-strong: rgba(38, 37, 30, 0.065);
+  --focus-ring: 0 0 0 3px rgba(38, 37, 30, 0.07);
+
+  --font-display: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-ui: var(--font-display);
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* ---- 全局 ---- */
+html[data-theme='cream'] body { background: var(--ink-1); color: var(--text); font-size: 15px; font-feature-settings: 'cv11', 'ss01'; }
+html[data-theme='cream'] :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+html[data-theme='cream'] ::selection { background: #e6e5e0; color: var(--text); }
+html[data-theme='cream'] ::-webkit-scrollbar-thumb,
+html[data-theme='cream'] ::-webkit-scrollbar-thumb:hover { background: var(--line-strong); background-clip: content-box; }
+html[data-theme='cream'] .mono { font-feature-settings: 'zero' 0, 'calt' 0; }
+
+/* 小标签统一成「11px / 600 / 加宽字距 / 大写」 */
+html[data-theme='cream'] :is(.eyebrow, .group-title, .sub-label, .sec h3, .region-open small) {
+  font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint);
+}
+html[data-theme='cream'] .group[data-tone='taxfree'] .group-title { color: var(--gold); }
+
+/* ---- 页面骨架（桌面）----
+   整页不滚动：顶栏、中间操作栏、右侧标题与搜索固定不动；
+   左侧国家列表、中间栏（结果 + 页脚）、右侧区域列表三块各自独立滚动，互不带动。
+   页脚跟在结果后面，滚到底才出现，不常驻。
+   三栏顶部统一为「40px 标题行 + 16px 间距」，结果卡片、搜索框、第一个国家顶边对齐。
+   窄屏（data-compact）保持整页滚动，见文件末尾。 */
+html[data-theme='cream'] { --col-head: 40px; --col-gap: 16px; }
+html[data-theme='cream']:not([data-compact]) body { height: 100dvh; overflow: hidden; }
+html[data-theme='cream']:not([data-compact]) .shell { height: 100dvh; min-height: 0; padding-bottom: 0; grid-template-rows: 64px minmax(0, 1fr); }
+html[data-theme='cream']:not([data-compact]) :is(.rail, .stage, .atlas) {
+  /* align-self 必须拉伸：原布局的 start 会让栏高跟随内容，超出部分被裁掉、内部列表无法滚动 */
+  position: static; align-self: stretch; display: flex; flex-direction: column; min-height: 0; max-height: none; padding: 24px 0 0; overflow: visible;
+}
+/* 滚动区向右多留 12px 放滚动条，让滚动条落在栏间空白里而不是压着内容 */
+html[data-theme='cream']:not([data-compact]) :is(.country-list, .stage, .atlas-scroll) {
+  flex: 1; min-height: 0; overflow-y: auto; margin-right: -12px; padding-right: 12px; padding-bottom: 28px;
+}
+html[data-theme='cream']:not([data-compact]) .rail .eyebrow { flex: none; height: var(--col-head); margin: 0 0 var(--col-gap); }
+html[data-theme='cream']:not([data-compact]) .country-list { align-content: start; }
+/* 中间栏整体滚动，操作栏吸在栏顶；上下留白放在操作栏自身的底色里，滚动时位置不跳 */
+html[data-theme='cream']:not([data-compact]) .stage { display: block; padding-top: 0; }
+html[data-theme='cream']:not([data-compact]) .command-bar {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 24px 0 var(--col-gap); background: var(--ink-1);
+}
+html[data-theme='cream']:not([data-compact]) .command-bar > * { min-height: var(--col-head); }
+html[data-theme='cream']:not([data-compact]) .atlas-head { flex: none; gap: var(--col-gap); margin-bottom: var(--col-gap); }
+html[data-theme='cream']:not([data-compact]) .atlas-title { height: var(--col-head); align-items: center; }
+html[data-theme='cream']:not([data-compact]) #sub-slot { flex: none; }
+
+/* ---- 顶栏：64px 高，底部细线通栏 ----
+   通栏线用 border-image 外扩绘制：只画不占位，不会把页面撑宽（伪元素 ±100vw 会在手机上撑出横向滚动） */
+html[data-theme='cream'] .topbar { min-height: 64px; padding: 0; margin: 0; border-image: linear-gradient(to top, var(--line) 1px, transparent 1px) fill 0 / 0 / 0 100vw; }
+html[data-theme='cream'] .brand { align-items: center; gap: 14px; }
+html[data-theme='cream'] .brand-mark { font-family: var(--font-display); font-size: 21px; font-weight: 500; letter-spacing: -0.03em; }
+html[data-theme='cream'] .brand-mark i { font-style: normal; font-weight: 500; color: var(--stamp); }
+html[data-theme='cream'] .brand-sub { font-size: 13px; color: var(--faint); padding-left: 14px; border-left: 1px solid var(--line); }
+html[data-theme='cream'] .chip-btn { height: 36px; padding: 0 12px; border-radius: 8px; background: var(--ink-2); border-color: var(--line-strong); font-size: 14px; font-weight: 500; }
+html[data-theme='cream'] .chip-btn:hover { background: var(--ink-3); border-color: var(--faint); }
+html[data-theme='cream'] .chip-btn:active { transform: none; }
+html[data-theme='cream'] .chip-btn .count { background: var(--text); color: var(--ink-1); border-radius: 999px; }
+
+/* ---- 左：国家目录 ---- */
+html[data-theme='cream'] .country { border-radius: 8px; padding: 8px 10px; }
+html[data-theme='cream'] .country .nm { font-weight: 450; }
+html[data-theme='cream'] .country[aria-current='true'] { background: var(--sel-bg); color: var(--sel-fg); font-weight: 500; }
+html[data-theme='cream'] .country[aria-current='true'] .nm { font-weight: 500; }
+
+/* ---- 中：操作栏 + 结果面板，两者同宽对齐 ---- */
+html[data-theme='cream'] .controls { gap: 8px; }
+html[data-theme='cream'] .actions { gap: 8px; }
+
+/* 身份信息 / 银行卡：开关改成勾选标签，和按钮同高同质感 */
+html[data-theme='cream'] .switch {
+  position: relative; height: 36px; padding: 0 12px 0 10px; gap: 8px; border: 1px solid var(--line-strong); border-radius: 8px;
+  background: var(--ink-2); color: var(--mute); font-size: 14px; font-weight: 500; transition: border-color 0.12s, color 0.12s;
+}
+html[data-theme='cream'] .switch:hover { border-color: var(--faint); color: var(--text); }
+html[data-theme='cream'] .switch .track { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #a09c92; background: var(--ink-2); transition: background 0.12s, border-color 0.12s; }
+html[data-theme='cream'] .switch .track::after {
+  top: 1.5px; left: 4.5px; width: 4px; height: 8px; border-radius: 0; background: none; box-shadow: none;
+  border: solid var(--ink-2); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg) scale(0.6); opacity: 0; transition: opacity 0.12s, transform 0.15s var(--ease);
+}
+html[data-theme='cream'] .switch input:checked + .track { background: var(--text); border-color: var(--text); }
+html[data-theme='cream'] .switch input:checked + .track::after { background: none; opacity: 1; transform: rotate(45deg); }
+html[data-theme='cream'] .switch:has(input:checked) { border-color: var(--text); color: var(--text); }
+html[data-theme='cream'] .switch input:focus-visible + .track { outline: none; }
+html[data-theme='cream'] .switch:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+html[data-theme='cream'] .segmented { height: 36px; align-items: center; background: var(--ink-0); border-color: var(--line); border-radius: 8px; padding: 3px; }
+html[data-theme='cream'] .segmented button { height: 28px; border-radius: 6px; font-weight: 500; }
+html[data-theme='cream'] .segmented button[aria-pressed='true'] { background: var(--ink-2); color: var(--text); box-shadow: 0 0 0 1px var(--line-strong); }
+html[data-theme='cream'] .region-open { height: 36px; }
+
+/* 主按钮：全页唯一的橙色操作 */
+html[data-theme='cream'] .btn-primary { height: 40px; padding: 0 20px 0 16px; gap: 10px; border-radius: 8px; background: var(--stamp); font-size: 14.5px; font-weight: 500; letter-spacing: 0; }
+html[data-theme='cream'] .btn-primary:hover { background: var(--stamp); }
+html[data-theme='cream'] .btn-primary:active { background: var(--stamp-deep); transform: none; }
+html[data-theme='cream'] .btn-primary svg { width: 17px; height: 17px; }
+html[data-theme='cream'] .btn-primary kbd { background: rgba(255, 255, 255, 0.18); border-radius: 4px; font-size: 10.5px; }
+html[data-theme='cream'] .btn-ghost { height: 40px; padding: 0 16px; border-radius: 8px; background: var(--ink-2); border-color: var(--line-strong); font-weight: 500; }
+html[data-theme='cream'] .btn-ghost:hover { background: var(--ink-3); border-color: var(--faint); }
+html[data-theme='cream'] .btn-ghost[aria-pressed='true'] { color: var(--text); border-color: var(--text); }
+
+/* 顶栏里的快捷键提示 */
+html[data-theme='cream'] .hint-line { margin: 0 20px 0 auto; gap: 4px 16px; font-family: var(--font-ui); font-size: 12.5px; color: var(--faint); letter-spacing: 0; }
+html[data-theme='cream'] .hint-line kbd { min-width: 22px; text-align: center; font-family: var(--font-mono); font-size: 11px; background: var(--ink-2); border-color: var(--line-strong); color: var(--mute); border-radius: 4px; }
+
+/* 页脚：结果卡片之后，细线隔开，左右两端对齐 */
+html[data-theme='cream'] .site-foot { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; margin-top: 32px; padding: 18px 2px 0; border-top-color: var(--line); }
+html[data-theme='cream'] .foot-note { color: var(--faint); font-size: 12px; max-width: none; }
+html[data-theme='cream'] .credits { font-family: var(--font-ui); font-size: 12px; }
+html[data-theme='cream'] .credits a { color: var(--mute); text-decoration-color: var(--line-strong); }
+html[data-theme='cream'] .credits a:hover { color: var(--text); text-decoration-color: currentColor; }
+
+/* ---- 结果面板 ---- */
+/* 原布局用 place-items 居中；新版浏览器对块布局也生效，会把面板缩成内容宽度，这里显式复位为拉伸 */
+html[data-theme='cream'] .label-wrap { display: block; place-items: normal; padding: 0; perspective: none; }
+html[data-theme='cream'] .skel { width: 100%; }
+.panel { background: var(--ink-2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; animation: sheet-in 0.16s ease-out; }
+
+/* 顶部：最常复制的姓名与完整地址，整块可点击复制；地图核对紧跟地址 */
+.panel-hero { display: grid; justify-items: start; gap: 6px; padding: 24px 32px 26px; border-bottom: 1px solid var(--line); }
+.panel-meta { justify-self: stretch; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px; font-size: 13.5px; color: var(--mute); }
+.panel-meta .where { display: inline-flex; align-items: center; gap: 8px; }
+.panel-meta .where i { font-style: normal; color: var(--line-strong); }
+.panel-meta .flag-svg { width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+.panel-meta .no { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; background: var(--ink-1); }
+.panel-meta .no small { font-size: 11px; color: var(--faint); }
+.panel-meta .no .mono { font-size: 12px; letter-spacing: 0.03em; color: var(--mute); }
+.panel .badge-tf {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--gold); background: color-mix(in srgb, var(--gold-soft) 15%, var(--ink-2));
+}
+.panel .badge-tf::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold-soft); }
+.panel-hero .cell { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin-left: -6px; padding: 2px 6px; border-radius: 8px; cursor: pointer; }
+.panel-name { margin: 0; min-width: 0; font-family: var(--font-display); font-size: 40px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.15; overflow-wrap: anywhere; }
+.panel-addr { margin: 0; min-width: 0; font-size: 17px; line-height: 1.45; color: var(--mute); overflow-wrap: anywhere; }
+.hero-addr { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; max-width: 100%; }
+.panel .map-link {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 9px; border: 1px solid var(--line-strong); border-radius: 999px;
+  font-size: 13px; font-weight: 500; color: var(--mute); text-decoration: none; transition: color 0.12s, border-color 0.12s;
+}
+.panel .map-link:hover { color: var(--text); border-color: var(--text); }
+.panel .map-link svg { width: 14px; height: 14px; }
+
+/* 分组：左侧小标题，右侧字段两列 */
+.panel-body { padding: 0 32px 8px; }
+.blk { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 20px; padding: 20px 0; border-top: 1px solid var(--line); }
+.blk:first-child { border-top: 0; }
+.blk h3 { margin: 12px 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+
+/* 字段格：无边框浅底，整格可点；悬停时底色加深、值文字走一道闪光 */
+.cells .cell {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-width: 0;
+  padding: 10px 10px 10px 14px; border-radius: 8px; background: var(--ink-1); cursor: pointer; transition: background 0.15s;
+}
+@media (hover: hover) { .cells .cell:hover { background: var(--ink-0); } }
+.cells .cell:active { background: #e9e8e1; }
+.panel-hero .cell:active { background: var(--ink-1); }
+.cells .cell.wide { grid-column: 1 / -1; }
+.cells dt { grid-column: 1; font-size: 12px; color: var(--faint); }
+.cells dd { grid-column: 1; justify-self: start; max-width: 100%; margin: 1px 0 0; font-size: 15.5px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.cells dd.mono { font-family: var(--font-mono); font-size: 14px; }
+.cells .cp-icon { grid-column: 2; grid-row: 1 / span 2; }
+.panel .note { margin: 8px 0 0; font-size: 12.5px; color: var(--faint); }
+
+/* 复制提示：平时淡、悬停变深，复制成功原地变成「✓ 已复制」 */
+.cp-icon { flex: none; display: inline-grid; place-items: center; min-width: 28px; height: 28px; color: var(--faint); opacity: 0.55; transition: opacity 0.15s, color 0.15s; }
+.cp-icon > span { display: inline-flex; align-items: center; gap: 4px; }
+.cp-icon svg { width: 14px; height: 14px; }
+.cp-icon .done { display: none; font-size: 12px; font-weight: 500; white-space: nowrap; }
+@media (hover: hover) { .panel .cell:hover .cp-icon { opacity: 1; color: var(--text); } }
+.cell.copied .cp-icon { opacity: 1; color: var(--ok); }
+.cell.copied .cp-icon .idle { display: none; }
+.cell.copied .cp-icon .done { display: inline-flex; }
+
+/* 悬停扫光：参数与 Claude Desktop 的 text-shine 一致（Wake 里同一套）——
+   120° 渐变、200% 宽、背景位置 150% → -50%、3s cubic-bezier(.77,0,.175,1) 无限循环。
+   高光是「当前文字色提亮」而不是换色，用 text-fill-color 透明保留 color，currentColor 才取得到原色。
+   只给桌面（有真实悬停、非窄屏）：触屏点过后 :hover 会粘住，手机端也不需要这个效果。 */
+@keyframes text-shine { to { background-position: -50% 0; } }
+@media (hover: hover) {
+  html:not([data-compact]) .panel .cell:not(.copied):hover :is(dd, .panel-name, .panel-addr) {
+    background-image: linear-gradient(120deg, currentColor 25%, color-mix(in srgb, currentColor 32%, #fff) 50%, currentColor 75%);
+    background-size: 200% 100%;
+    background-position: 150% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: 3s cubic-bezier(0.77, 0, 0.175, 1) infinite text-shine;
+    /* 这条曲线一个周期里高光只在约 1.3s–1.7s 经过文字；Claude 里是常驻循环所以无妨，
+       悬停却很短暂，从 0 开始播会让人还没等到就移开了。负延迟让鼠标一移上去就立刻扫过一道。 */
+    animation-delay: -1.2s;
+  }
+}
+/* 系统开了「减弱动态效果」就停在中间那一帧，不扫 */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-compact]) .panel .cell:hover :is(dd, .panel-name, .panel-addr) { background-position: 50% 0; animation: none; }
+}
+.panel ::selection { color: var(--text); }
+
+@media (hover: none) {
+  .cp-icon { opacity: 1; }
+}
+@media (max-width: 640px) {
+  .panel-hero { padding: 20px 18px 22px; }
+  .panel-name { font-size: 30px; }
+  .panel-meta .no small { display: none; }
+  .panel-meta { gap: 6px 10px; }
+  .panel-addr { font-size: 16px; }
+  .panel-body { padding: 0 18px 4px; }
+  .blk { grid-template-columns: minmax(0, 1fr); }
+  .blk h3 { margin: 0 0 8px; }
+  .cells .cell { position: relative; grid-template-columns: minmax(0, 1fr); padding: 10px 12px; }
+  .cells dt { padding-right: 24px; }
+  .cells .cp-icon { position: absolute; top: 6px; right: 6px; min-width: 24px; height: 24px; }
+  .cell.copied .cp-icon { right: 10px; }
+}
+
+/* ---- 右：区域图鉴 ---- */
+html[data-theme='cream'] .atlas-title h2 { font-family: var(--font-display); font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
+html[data-theme='cream'] .atlas-title span { color: var(--faint); }
+html[data-theme='cream'] :is(.search, .combo input, .region-open) { background: var(--ink-2); border-color: var(--line-strong); border-radius: 8px; }
+html[data-theme='cream'] .search:focus-within,
+html[data-theme='cream'] .combo input:focus { border-color: var(--faint); box-shadow: var(--focus-ring); }
+/* 聚焦只由外框表达；本风格的全局 :focus-visible 轮廓在输入框里不要再叠一圈 */
+html[data-theme='cream'] :is(.search, .combo) input:focus-visible { outline: none; }
+html[data-theme='cream'] .search kbd { border-color: var(--line-strong); border-radius: 4px; }
+html[data-theme='cream'] .combo ul { background: var(--ink-2); border-color: var(--line-strong); border-radius: 12px; box-shadow: none; }
+html[data-theme='cream'] .combo li:hover, html[data-theme='cream'] .combo li[aria-selected='true'] { background: var(--ink-0); }
+
+/* 区域：两列紧凑行，代码 + 名称一行排开，选中用墨色反白 */
+html[data-theme='cream'] .group { margin-bottom: 18px; }
+html[data-theme='cream'] .group-head { align-items: center; margin-bottom: 8px; }
+html[data-theme='cream'] .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+html[data-theme='cream'] .tile {
+  flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 40px; padding: 0 12px;
+  border-radius: 8px; background: var(--ink-2); border-color: var(--line); animation: none;
+}
+html[data-theme='cream'] .tile:hover { background: var(--ink-2); border-color: var(--line-strong); }
+html[data-theme='cream'] .tile .hint { flex: none; min-width: 20px; font-size: 11px; color: var(--faint); letter-spacing: 0.02em; }
+html[data-theme='cream'] .tile .name { font-size: 14px; font-weight: 450; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-theme='cream'] .tile.pick { grid-column: 1 / -1; }
+html[data-theme='cream'] .tile .tag { display: none; } /* 免税州集中在专区里，不再逐格标注 */
+html[data-theme='cream'] .tile[aria-pressed='true'],
+html[data-theme='cream'] .tile[data-badge='taxfree'][aria-pressed='true'] { background: var(--sel-bg); color: var(--sel-fg); border-color: var(--sel-bg); }
+html[data-theme='cream'] .tile[aria-pressed='true'] .hint { color: var(--sel-mute); }
+
+/* 免税州专区：暖金底的独立卡片，标题 + 数量 + 一句说明，「随机免税州」作为首行入口 */
+html[data-theme='cream'] .group[data-tone='taxfree'] {
+  padding: 14px 12px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--gold-soft) 9%, var(--ink-1));
+  border: 1px solid color-mix(in srgb, var(--gold-soft) 30%, var(--line));
+}
+html[data-theme='cream'] .group[data-tone='taxfree'] .group-head { padding: 0 2px; margin-bottom: 2px; }
+html[data-theme='cream'] .group[data-tone='taxfree'] .group-title {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 500; letter-spacing: -0.01em; text-transform: none; color: var(--text);
+}
+html[data-theme='cream'] .group[data-tone='taxfree'] .group-title::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--gold-soft); }
+html[data-theme='cream'] .group[data-tone='taxfree'] .group-count {
+  margin-left: auto; padding: 1px 8px; border-radius: 999px; font-size: 11px; color: var(--gold);
+  background: var(--ink-2); border: 1px solid color-mix(in srgb, var(--gold-soft) 30%, var(--line));
+}
+html[data-theme='cream'] .group-note { margin: 0 2px 12px 18px; font-size: 12.5px; color: var(--mute); }
+html[data-theme='cream'] .group[data-tone='taxfree'] .tile { border-color: color-mix(in srgb, var(--gold-soft) 22%, var(--line)); }
+html[data-theme='cream'] .group[data-tone='taxfree'] .tile:hover { border-color: var(--gold-soft); }
+html[data-theme='cream'] .group[data-tone='taxfree'] .tile .hint { color: var(--gold); }
+html[data-theme='cream'] .group[data-tone='taxfree'] .tile.pick { background: color-mix(in srgb, var(--gold-soft) 14%, var(--ink-2)); }
+html[data-theme='cream'] .group[data-tone='taxfree'] .tile.pick .name { font-weight: 500; }
+html[data-theme='cream'] .group[data-tone='taxfree'] .tile[aria-pressed='true'] { background: var(--sel-bg); border-color: var(--sel-bg); }
+html[data-theme='cream'] .group[data-tone='taxfree'] .tile[aria-pressed='true'] .hint { color: var(--sel-mute); }
+
+/* ---- 抽屉、弹层、提示：去掉投影，只留细线 ---- */
+html[data-theme='cream'] :is(.drawer-scrim, .sheet-scrim) { background: rgba(38, 37, 30, 0.28); }
+html[data-theme='cream'] .drawer-panel { background: var(--ink-1); border-left-color: var(--line-strong); box-shadow: none; }
+html[data-theme='cream'] .drawer-head { padding: 18px 22px 14px; }
+html[data-theme='cream'] .drawer-head h2 { font-family: var(--font-display); font-size: 26px; font-weight: 400; letter-spacing: -0.015em; }
+html[data-theme='cream'] .icon-btn { border-radius: 8px; }
+html[data-theme='cream'] .tool-btn { border-radius: 8px; background: var(--ink-2); border-color: var(--line-strong); font-weight: 500; }
+html[data-theme='cream'] .tool-btn:hover { background: var(--ink-3); }
+html[data-theme='cream'] .tool-btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--line-strong)); }
+html[data-theme='cream'] .tool-btn.danger.armed { background: var(--danger); border-color: var(--danger); color: #fff; }
+html[data-theme='cream'] .hist-item { background: var(--ink-2); border-color: var(--line); border-radius: 12px; }
+html[data-theme='cream'] .hist-item:hover { transform: none; border-color: var(--line-strong); }
+html[data-theme='cream'] .hist-item .nm { font-weight: 500; }
+html[data-theme='cream'] .hist-item .rm:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
+html[data-theme='cream'] .mini-tag { font-family: var(--font-ui); font-size: 10px; font-weight: 600; border-radius: 999px; padding: 1px 7px; color: var(--gold); background: color-mix(in srgb, var(--gold-soft) 16%, var(--ink-2)); }
+html[data-theme='cream'] .empty-state strong { font-family: var(--font-display); font-weight: 400; font-size: 22px; letter-spacing: -0.01em; }
+html[data-theme='cream'] .style-pop { background: var(--ink-2); border-radius: 12px; box-shadow: none; }
+html[data-theme='cream'] .style-pop button[aria-checked='true'] { background: var(--ink-0); box-shadow: inset 0 0 0 1px var(--text); }
+html[data-theme='cream'] #toast { background: var(--text); color: var(--ink-1); border-radius: 8px; box-shadow: none; }
+html[data-theme='cream'] #toast svg { color: #9fc9a2; }
+html[data-theme='cream'] .skel i { border-radius: 8px; }
+
+/* ---- 窄屏单栏（手机）----
+   整页滚动；顶部是「设置页」式的选择卡片（国家 / 区域两行，点开底部抽屉），附加信息两枚勾选标签平分一行；
+   生成 / 复制 / 保存固定在屏幕底部。 */
+html[data-theme='cream'][data-compact] .topbar { min-height: 56px; margin-bottom: 16px; }
+html[data-theme='cream'][data-compact] .brand-mark { font-size: 20px; }
+html[data-theme='cream'][data-compact] .top-actions { gap: 8px; }
+html[data-theme='cream'][data-compact] .chip-btn { height: 36px; min-width: 36px; padding: 0 10px; justify-content: center; border-color: var(--line); }
+html[data-theme='cream'][data-compact] .chip-btn .count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 10.5px; box-shadow: 0 0 0 2px var(--ink-1); }
+html[data-theme='cream'][data-compact] #btn-history { position: relative; }
+
+html[data-theme='cream'][data-compact] .stage { gap: 16px; }
+html[data-theme='cream'][data-compact] .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html[data-theme='cream'][data-compact] .picker {
+  grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  height: 52px; padding: 0 14px 0 16px; border: 1px solid var(--line); background: var(--ink-2); text-align: left; transition: background 0.12s;
+}
+html[data-theme='cream'][data-compact] .picker:active { background: var(--ink-3); }
+html[data-theme='cream'][data-compact] .country-open { border-radius: 12px 12px 0 0; }
+/* 两行拼成一张卡片：抵消网格间距并共用中间的分隔线 */
+html[data-theme='cream'][data-compact] .region-open { margin-top: -9px; border-radius: 0 0 12px 12px; }
+html[data-theme='cream'][data-compact] .picker small { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+html[data-theme='cream'][data-compact] .picker b { justify-self: end; display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; font-weight: 500; color: var(--text); }
+html[data-theme='cream'][data-compact] .picker b > span, html[data-theme='cream'][data-compact] .region-open b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-theme='cream'][data-compact] .picker .flag-svg { flex: none; width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+html[data-theme='cream'][data-compact] .picker > svg { width: 16px; height: 16px; transform: rotate(-90deg); }
+html[data-theme='cream'][data-compact] .switch { height: 44px; padding: 0 12px; border-color: var(--line); }
+html[data-theme='cream'][data-compact] .segmented { grid-column: 1 / -1; height: 44px; }
+html[data-theme='cream'][data-compact] .segmented button { flex: 1; height: 36px; }
+
+/* 底部抽屉（国家 / 区域）：关闭时 visibility:hidden，屏幕外的内容不能被 Tab 聚焦到 */
+html[data-theme='cream'][data-compact] :is(.rail, .atlas) {
+  position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; top: auto; max-height: 82dvh; margin: 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); background: var(--ink-1);
+  border-radius: 16px 16px 0 0; border-top: 1px solid var(--line-strong); box-shadow: none;
+  transform: translateY(104%); visibility: hidden; transition: transform 0.4s var(--ease), visibility 0s 0.4s;
+}
+html[data-theme='cream'][data-compact] :is(.rail, .atlas).open { transform: none; visibility: visible; transition: transform 0.4s var(--ease); }
+html[data-theme='cream'][data-compact] :is(.drawer-scrim, .sheet-scrim) { background: rgba(38, 37, 30, 0.32); }
+
+html[data-theme='cream'][data-compact] .rail { display: flex; flex-direction: column; overflow: hidden; }
+html[data-theme='cream'][data-compact] .rail .eyebrow {
+  display: flex; flex: none; height: 32px; margin: 0 44px 14px 0; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; text-transform: none; color: var(--text);
+}
+html[data-theme='cream'][data-compact] .rail .eyebrow::after { display: none; }
+html[data-theme='cream'][data-compact] .rail .rail-close { display: grid; position: absolute; top: 16px; right: 12px; }
+html[data-theme='cream'][data-compact] .country-list {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow-y: auto; overflow-x: hidden; padding: 0; margin: 0; scroll-snap-type: none;
+}
+html[data-theme='cream'][data-compact] .country {
+  width: 100%; height: 48px; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--ink-2); scroll-snap-align: none;
+}
+html[data-theme='cream'][data-compact] .country .idx { display: none; }
+html[data-theme='cream'][data-compact] .country .cd { display: block; }
+html[data-theme='cream'][data-compact] .country .nm { overflow: hidden; text-overflow: ellipsis; }
+html[data-theme='cream'][data-compact] .country[aria-current='true'] { background: var(--sel-bg); border-color: var(--sel-bg); }
+
+html[data-theme='cream'][data-compact] .site-foot { flex-direction: column; margin-top: 28px; }
+html[data-theme='cream'][data-compact] .actions-bar { background: var(--ink-1); border-top: 1px solid var(--line); }
+html[data-theme='cream'][data-compact] :is(.btn-primary, .btn-ghost) { height: 44px; }
+
+/* 底部抽屉顶部的拖动条，提示可以收起 */
+html[data-theme='cream'][data-compact] :is(.rail, .atlas)::before {
+  content: ''; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 999px; background: var(--line-strong);
+}
+html[data-theme='cream'][data-compact] .atlas-title { align-items: center; gap: 10px; }
+html[data-theme='cream'][data-compact] .atlas-title span { margin-right: auto; }
+
+/* 历史抽屉在手机上：三个工具按钮收紧，尽量排在一行 */
+html[data-theme='cream'][data-compact] .drawer-tools { gap: 6px; padding: 0 16px 14px; }
+html[data-theme='cream'][data-compact] .tool-btn { padding: 0 10px; }
+html[data-theme='cream'][data-compact] .history-list { padding: 0 12px 24px; }

@@ -59,12 +59,16 @@ export interface RegionOption {
   /** 小号副标题，例如州代码 */
   hint?: string;
   badge?: 'taxfree';
+  /** 「在一组区域里随机挑一个」的入口（随机 / 随机免税州），不是真实区域，不计入区域数 */
+  pick?: boolean;
 }
 
 export interface RegionGroup {
   id: string;
   title: Localized;
   tone?: 'taxfree';
+  /** 标题下的一句说明 */
+  note?: Localized;
   items: RegionOption[];
 }
 

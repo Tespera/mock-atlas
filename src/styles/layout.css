@@ -62,6 +62,8 @@
 
 /* ---- 中：舞台 ---- */
 .stage { min-width: 0; display: flex; flex-direction: column; gap: 22px; padding-top: 4px; }
+/* 操作栏容器只在暖白风格里成为吸顶条，其他风格保持原有的上下排布 */
+.command-bar { display: contents; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
 .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-size: 13.5px; color: var(--mute); }
 .switch input { position: absolute; opacity: 0; pointer-events: none; }
@@ -107,8 +109,15 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .label-wrap { display: grid; place-items: start center; padding: 6px 0 4px; perspective: 1400px; }
-.hint-line { font-family: var(--font-mono); font-size: 11px; color: var(--faint); letter-spacing: 0.04em; }
+.hint-line { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 0 auto; font-family: var(--font-mono); font-size: 11px; color: var(--faint); letter-spacing: 0.04em; }
+.hint-line span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .hint-line kbd { padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--mute); }
+/* 顶栏放不下时先隐藏快捷键提示 */
+@media (max-width: 1240px) { .topbar .hint-line { display: none; } }
+
+/* 页脚：跟在结果之后，用留白和细线与结果区分开 */
+.site-foot { display: flex; flex-direction: column; gap: 6px; margin-top: 24px; padding: 18px 0 4px; border-top: 1px solid var(--line); }
+.site-foot .foot-note { margin: 0; }
 
 /* ---- 右：区域图鉴 ---- */
 .atlas { position: sticky; top: 0; align-self: start; max-height: 100dvh; display: flex; flex-direction: column; padding-bottom: 28px; min-height: 0; }
@@ -124,12 +133,19 @@
 .search svg { width: 16px; height: 16px; color: var(--faint); flex: none; }
 .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 14px; }
 .search input::placeholder { color: var(--faint); }
+/* 聚焦态由外框 .search:focus-within 负责，内层输入框不再叠一圈全局 focus 轮廓 */
+.search input:focus-visible, .combo input:focus-visible { outline: none; }
+.search input::-webkit-search-cancel-button { display: none; }
 .search kbd { font-family: var(--font-mono); font-size: 10px; color: var(--faint); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 5px; }
 .atlas-scroll { overflow: auto; min-height: 0; padding-right: 6px; margin-right: -6px; }
 
 .group { margin-bottom: 20px; }
 .group-title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
 .group[data-tone='taxfree'] .group-title { color: var(--gold); }
+.group-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; }
+.group-head .group-title { margin: 0; }
+.group-count { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); }
+.group-note { margin: -4px 0 10px; font-size: 12px; color: var(--mute); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .tile {
   position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 66px;
@@ -204,7 +220,11 @@ html[data-compact] .hint-line { display: none; }
 
 
 /* ---- 移动端：区域图鉴变底部抽屉 ---- */
-.region-open, .atlas-close, .sheet-scrim { display: none; }
+.region-open, .country-open, .sheet-scrim { display: none; }
+.rail .rail-close { display: none; }
+.picker > svg { width: 14px; height: 14px; flex: none; color: var(--faint); }
+/* 关闭按钮只在窄屏底部抽屉里有用；提高优先级，免得被 .icon-btn 的 display 覆盖 */
+.atlas .atlas-close { display: none; }
 .region-open {
   align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--ink-2); font-size: 14px; max-width: 100%;
 }

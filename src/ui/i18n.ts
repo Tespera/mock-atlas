@@ -20,6 +20,8 @@ const DICT = {
   'save': { zh: '保存', en: 'Save' },
   'saved': { zh: '已保存', en: 'Saved' },
   'map': { zh: '地图核对', en: 'View on map' },
+  'recordNo': { zh: '编号', en: 'No.' },
+  'countryPicker': { zh: '国家 / 地区', en: 'Country' },
   'identity': { zh: '身份信息', en: 'Identity' },
   'card': { zh: '银行卡', en: 'Card' },
   'copied': { zh: '已复制', en: 'Copied' },

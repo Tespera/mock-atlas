@@ -1,5 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+/* 去掉移动端点击时系统自带的蓝色方块高亮，按下反馈由各控件的 :active 样式负责 */
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
   min-height: 100dvh;
