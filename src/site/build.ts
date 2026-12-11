@@ -8,6 +8,7 @@ import type { AddressRecord, CountryCode, RegionGroup } from '../core/types';
 import { countRegions } from '../ui/atlas';
 import type { Lang } from '../ui/i18n';
 import { SITE_NAME, SITE_URL } from './config';
+import { SHARD_SETS, splitSet } from './shards';
 
 const regionCache = new Map<CountryCode, Promise<RegionGroup[]>>();
 
@@ -63,6 +64,38 @@ export function preloadsOf(code: CountryCode, region = 'RANDOM'): Promise<string
     preloadCache.set(key, task);
   }
   return task;
+}
+
+/**
+ * 一个国家离线生成要用到的全部数据文件（相对 /data/），供已安装的 App 进入该国后一次补齐（见 ui/pwa.ts）。
+ * 不手写清单：把每个区域、每种写法都真实生成几次，记下读过的文件；读到某个拆分地址库的任一分片，就把该库的
+ * 全部分片都算上——「随机」可能抽到任何区域，几次抽样覆盖不全。以后加国家或改数据来源，清单自动跟着变。
+ */
+export async function offlineFilesOf(code: CountryCode): Promise<string[]> {
+  const def = countryOf(code);
+  const values = (await regionsOf(code)).flatMap((g) => g.items.map((o) => o.value));
+  const variants = def.variants?.map((v) => v.value) ?? ['zh'];
+  const files = new Set<string>();
+  for (const region of values) {
+    for (const variant of variants) {
+      for (let i = 0; i < (region === 'RANDOM' ? 8 : 2); i++) {
+        const run = await recordLoads(async () => {
+          await def.loadRegions();
+          if (def.loadSubRegions) await def.loadSubRegions(region);
+          // 个别区域本就生成不出地址（会提示用户），照样记下它读过的文件
+          await generateRecord(code, { region, subRegion: '', variant, identity: true, card: true }).catch(() => undefined);
+        });
+        run.files.forEach((f) => files.add(f));
+      }
+    }
+  }
+  for (const file of [...files]) {
+    const set = file.split('/')[0];
+    if (!file.includes('/') || !SHARD_SETS[set]) continue;
+    const { shards } = await splitSet(set);
+    for (const key of Object.keys(shards)) files.add(`${set}/${key}.json`);
+  }
+  return [...files].sort();
 }
 
 export const allCountryCodes = () => COUNTRIES.map((c) => c.code);

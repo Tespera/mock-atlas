@@ -55,7 +55,8 @@ scripts/osm/        从 OpenStreetMap 抽样英国、加拿大地址点的脚本
 
 - 应用清单按语言各一份（`/manifest.webmanifest`、`/en/manifest.webmanifest`），图标以 `public/favicon.svg` 为唯一来源。
 - Service Worker 在构建结束时由 Workbox 生成（`src/site/serviceWorker.ts`）：页面联网优先、断网用看过的版本；脚本样式预缓存；
-  地址数据先用缓存再后台更新，只缓存看过的国家和区域。开发模式下不注册。
+  地址数据先用缓存再后台更新。网页版只缓存看过的区域；以已安装的 App 打开时，进入某国后在后台补齐该国全部数据
+  （清单 `/data/offline.json` 构建时由真实生成逻辑推出），断网后该国任一区域和「随机」都能生成。开发模式下不注册。
 
 ## 关于身份与银行卡数据
 
