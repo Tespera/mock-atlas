@@ -254,7 +254,7 @@ const OCCUPATIONS = [
   'Sales Representative', 'Graphic Designer', 'Civil Engineer', 'Journalist', 'Chef', 'Translator',
 ];
 
-const ID_LABEL: Record<CountryCode, Localized> = {
+export const ID_LABEL: Record<CountryCode, Localized> = {
   US: { zh: '社会安全号 SSN', en: 'SSN' },
   CA: { zh: '社会保险号 SIN', en: 'Social Insurance No.' },
   UK: { zh: '国民保险号 NINO', en: 'National Insurance No.' },

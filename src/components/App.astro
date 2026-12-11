@@ -1,0 +1,159 @@
+---
+/**
+ * 生成器本体。骨架在构建时渲染成静态 HTML（国家链接、区域列表、按钮文案都在源码里，搜索引擎直接可读），
+ * 浏览器里由 main.ts 接管：恢复或生成结果、处理点击与快捷键。
+ * 默认插槽放在中间栏结果之后，用来放各页面的说明正文。
+ */
+import type { CountryCode } from '../core/types';
+import { countryOf } from '../core/registry';
+import { renderAtlasShell, renderTiles, countRegions } from '../ui/atlas';
+import { loc, t, withLang, type Lang } from '../ui/i18n';
+import { icons } from '../ui/icons';
+import { renderSkeleton } from '../ui/result';
+import { countryListHtml, countryPickerHtml, hintLineHtml, variantHtml } from '../ui/shell';
+import { homePath, switchLang } from '../site/routes';
+import { regionsOf } from '../site/build';
+
+interface Props {
+  lang: Lang;
+  /** 首屏展示的国家；首页传默认国家，浏览器里会换成用户上次用的 */
+  code: CountryCode;
+  /** 本页固定的区域（如免税州页固定为 TAXFREE），进入页面时覆盖用户上次的选择 */
+  region?: string;
+  /** 首页不绑定国家：浏览器里沿用用户上次选的国家 */
+  home?: boolean;
+  path: string;
+}
+
+const { lang, code, region, home = false, path } = Astro.props;
+const def = countryOf(code);
+const groups = await regionsOf(code);
+const selected = region ?? 'RANDOM';
+const otherLang: Lang = lang === 'zh' ? 'en' : 'zh';
+
+// 渲染函数读模块级语言，必须在同一个同步块里取完所有文案
+const html = withLang(lang, () => {
+  const option = groups.flatMap((g) => g.items).find((o) => o.value === selected);
+  return {
+    t: {
+      tagline: t('tagline'),
+      countries: t('countries'),
+      countryPicker: t('countryPicker'),
+      identity: t('identity'),
+      card: t('card'),
+      generate: t('generate'),
+      copyAll: t('copyAll'),
+      save: t('save'),
+      history: t('history'),
+      close: t('close'),
+      footer: t('footer'),
+      exportCsv: t('exportCsv'),
+      exportJson: t('exportJson'),
+      clearAll: t('clearAll'),
+    },
+    regionTitle: loc(def.regionTitle),
+    regionLabel: option ? loc(option.label) : t('random'),
+    countryList: countryListHtml(code),
+    picker: countryPickerHtml(code),
+    hints: hintLineHtml(),
+    variants: variantHtml(code, 'zh'),
+    atlas: renderAtlasShell(def, countRegions(groups), renderTiles(groups, selected, '')),
+    skeleton: renderSkeleton(),
+  };
+});
+const noScript =
+  lang === 'zh' ? '生成地址需要启用 JavaScript。下方有现成的样例数据可以参考。' : 'Generating addresses needs JavaScript. Sample data is listed below.';
+---
+
+<div id="app" data-lang={lang} data-country={home ? undefined : code} data-region={region}>
+  <div class="backdrop"></div>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href={homePath(lang)}><span class="brand-mark">Mock<i>Atlas</i></span><span class="brand-sub">{html.t.tagline}</span></a>
+      <p class="hint-line" id="hint-line" set:html={html.hints} />
+      <div class="top-actions">
+        <div class="style-menu" hidden>
+          <button class="chip-btn" id="style-btn" type="button" aria-haspopup="menu" aria-expanded="false"
+            ><i class="sw"></i><span id="style-name"></span><Fragment set:html={icons.chevron} /></button
+          >
+          <div class="style-pop" id="style-pop" role="menu" hidden></div>
+        </div>
+        <a class="chip-btn" id="btn-lang" href={switchLang(path, otherLang)} hreflang={otherLang === 'zh' ? 'zh-CN' : 'en'} lang={otherLang === 'zh' ? 'zh-CN' : 'en'}
+          ><Fragment set:html={icons.globe} /><span>{lang === 'zh' ? 'EN' : '中文'}</span></a
+        >
+        <button class="chip-btn" id="btn-history" type="button"
+          ><Fragment set:html={icons.history} /><span>{html.t.history}</span><span class="count" id="hist-count" data-n="0"></span></button
+        >
+      </div>
+    </header>
+
+    <nav class="rail" id="rail" aria-label={html.t.countries}>
+      <p class="eyebrow">{html.t.countries}</p>
+      <button class="rail-close icon-btn" type="button" data-action="close-sheet" aria-label={html.t.close}><Fragment set:html={icons.close} /></button>
+      <ul class="country-list" id="country-list" set:html={html.countryList} />
+    </nav>
+
+    <main class="stage">
+      <div class="command-bar">
+        <div class="controls">
+          <button class="picker country-open" id="country-open" type="button"
+            ><small>{html.t.countryPicker}</small><b set:html={html.picker} /><Fragment set:html={icons.chevron} /></button
+          >
+          <button class="picker region-open" id="region-open" type="button"
+            ><small>{html.regionTitle}</small><b>{html.regionLabel}</b><Fragment set:html={icons.chevron} /></button
+          >
+          <div class="segmented" id="variant" hidden={!html.variants} set:html={html.variants} />
+          <label class="switch"><input type="checkbox" id="opt-identity" /><span class="track"></span><span class="lbl">{html.t.identity}</span></label>
+          <label class="switch"><input type="checkbox" id="opt-card" /><span class="track"></span><span class="lbl">{html.t.card}</span></label>
+        </div>
+
+        <div class="actions actions-bar">
+          <button class="btn-primary" id="btn-generate" type="button"
+            ><Fragment set:html={icons.refresh} /><span>{html.t.generate}</span><kbd>Space</kbd></button
+          >
+          <button class="btn-ghost" id="btn-copy" type="button"><Fragment set:html={icons.copy} /><span>{html.t.copyAll}</span></button>
+          <button class="btn-ghost" id="btn-save" type="button" aria-pressed="false" aria-label={html.t.save}
+            ><Fragment set:html={icons.bookmark} /><span>{html.t.save}</span></button
+          >
+        </div>
+      </div>
+
+      <div class="label-wrap" id="label-wrap" aria-live="polite">
+        <Fragment set:html={html.skeleton} />
+        <noscript><p class="foot-note">{noScript}</p></noscript>
+      </div>
+
+      <slot />
+
+      <footer class="site-foot">
+        <p class="foot-note">{html.t.footer}</p>
+        <p class="foot-note credits">
+          Address data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL) ·
+          <a href="https://openaddresses.io" target="_blank" rel="noopener noreferrer">OpenAddresses</a> ·
+          <a href="https://github.com/hotbob011/real-random-taxfree-address" target="_blank" rel="noopener noreferrer">real-random-taxfree-address</a> (MIT)
+        </p>
+      </footer>
+    </main>
+    <aside class="atlas" id="atlas" aria-label={html.regionTitle} set:html={html.atlas} />
+  </div>
+  <div class="sheet-scrim" id="scrim"></div>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-scrim"></div>
+    <section class="drawer-panel">
+      <header class="drawer-head">
+        <h2>{html.t.history}</h2><button class="icon-btn" type="button" data-tool="close" aria-label={html.t.close}><Fragment set:html={icons.close} /></button>
+      </header>
+      <div class="drawer-tools">
+        <button class="tool-btn" id="tool-csv" data-tool="csv" type="button"><Fragment set:html={icons.download} /><span>{html.t.exportCsv}</span></button>
+        <button class="tool-btn" id="tool-json" data-tool="json" type="button"><Fragment set:html={icons.download} /><span>{html.t.exportJson}</span></button>
+        <button class="tool-btn danger" data-tool="clear" type="button"><Fragment set:html={icons.trash} /><span>{html.t.clearAll}</span></button>
+      </div>
+      <ul class="history-list" id="hist-list"></ul>
+    </section>
+  </aside>
+</div>
+
+<script>
+  import '../main.ts';
+</script>

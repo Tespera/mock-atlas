@@ -1,0 +1,122 @@
+---
+/** 首页：生成器（沿用用户上次的国家）+ 全站介绍、国家目录、常见问题 */
+import Base from '../layouts/Base.astro';
+import App from './App.astro';
+import Faq from './Faq.astro';
+import { COUNTRIES } from '../core/registry';
+import type { Lang } from '../ui/i18n';
+import { flag } from '../ui/flags';
+import { GUIDES } from '../site/guides';
+import { homeCopy, homeFaq, pluralEn } from '../site/copy';
+import { faqLd, regionCountOf, webAppLd } from '../site/build';
+import { countryPath, homePath, taxFreePath } from '../site/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const copy = homeCopy(lang);
+const faq = homeFaq(lang);
+const path = homePath(lang);
+
+const rows = await Promise.all(
+  COUNTRIES.map(async (c) => ({
+    code: c.code,
+    name: c.name[lang],
+    regions: await regionCountOf(c.code),
+    regionTitle: zh ? c.regionTitle.zh : pluralEn(c.regionTitle.en),
+    postcode: GUIDES[c.code].postcode[lang],
+    real: !!c.realAddresses,
+  })),
+);
+
+const features = zh
+  ? [
+      ['姓名、性别、电话、邮箱', '按各国命名习惯与号码规则生成，日韩等地姓在前。'],
+      ['完整地址与各个字段', '街道、城市、区域、邮编分开给出，点哪格复制哪格。'],
+      ['按州 / 省 / 县筛选', '每个国家都能指定区域，部分国家还能细分到城市或郊区。'],
+      ['身份信息与测试银行卡', '可选出生日期、职业、当地证件号（校验位有效）和通过 Luhn 校验的卡号。'],
+      ['历史与导出', '保存常用记录，一键导出 CSV 或 JSON，全部存在你的浏览器里。'],
+    ]
+  : [
+      ['Name, gender, phone and email', 'Following each country’s naming and numbering rules, family name first where that is the norm.'],
+      ['Full address and every field', 'Street, city, region and postcode are separate; click any field to copy it.'],
+      ['Filter by state, province or county', 'Every country supports regions, and some go down to city or suburb.'],
+      ['Identity and test cards', 'Optional date of birth, occupation, local ID number with valid check digits, and Luhn-valid card numbers.'],
+      ['History and export', 'Save records and export them as CSV or JSON; everything stays in your browser.'],
+    ];
+
+const jsonLd = [webAppLd({ lang, name: 'MockAtlas', description: copy.description, path }), faqLd(faq)];
+---
+
+<Base lang={lang} title={copy.title} description={copy.description} path={path} jsonLd={jsonLd}>
+  <App lang={lang} code="US" home path={path}>
+    <article class="guide">
+      <header class="guide-head">
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      </header>
+
+      <section class="guide-sec">
+        <h2>{zh ? '能生成什么' : 'What you get'}</h2>
+        <dl class="facts">
+          {
+            features.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="guide-sec">
+        <h2>{zh ? `支持的 ${rows.length} 个国家和地区` : `${rows.length} supported countries and regions`}</h2>
+        <div class="table-wrap">
+          <table class="samples directory">
+            <thead>
+              <tr>
+                <th scope="col">{zh ? '国家 / 地区' : 'Country'}</th>
+                <th scope="col">{zh ? '可选区域' : 'Regions'}</th>
+                <th scope="col">{zh ? '邮编' : 'Postcode'}</th>
+                <th scope="col">{zh ? '地址' : 'Addresses'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                rows.map((r) => (
+                  <tr>
+                    <td>
+                      <a href={countryPath(lang, r.code)}>
+                        <Fragment set:html={flag(r.code)} />
+                        {r.name}
+                      </a>
+                    </td>
+                    <td>
+                      <span class="mono">{r.regions}</span> {r.regionTitle}
+                    </td>
+                    <td>{r.postcode}</td>
+                    <td>{r.real ? (zh ? '真实地址数据' : 'Real address data') : zh ? '按格式合成' : 'Synthesised'}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="callout">
+          <a href={taxFreePath(lang)}>{zh ? '美国免税州地址生成器' : 'US tax-free state address generator'}</a>
+          {
+            zh
+              ? '：只在不征收州销售税的五个州里生成真实街道地址。'
+              : ': real street addresses only in the five states without a statewide sales tax.'
+          }
+        </p>
+      </section>
+
+      <Faq lang={lang} items={faq} />
+    </article>
+  </App>
+</Base>

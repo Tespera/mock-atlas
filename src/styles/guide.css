@@ -1,0 +1,82 @@
+/* ============ 说明正文（国家页 / 首页 / 免税州页）============
+   放在中间栏结果之后、页脚之前，构建时直接写进 HTML，供读者和搜索引擎阅读。
+   延续暖白风格：细线分隔、白卡片、400 字重标题，不用投影和装饰色块。 */
+
+/* 骨架里改成链接的元素：去掉默认下划线 */
+a.brand { color: inherit; text-decoration: none; }
+a.chip-btn { text-decoration: none; }
+
+.guide { margin-top: 64px; display: grid; gap: 48px; color: var(--text); }
+.guide-head { display: grid; gap: 12px; }
+
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--faint); }
+.crumbs a { color: var(--mute); text-decoration: none; }
+.crumbs a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+.guide h1 { margin: 0; font-family: var(--font-display); font-size: 32px; font-weight: 400; line-height: 1.15; letter-spacing: -0.025em; }
+.guide .lead { margin: 0; max-width: 62ch; font-size: 16.5px; line-height: 1.65; color: var(--mute); }
+
+.guide-sec h2 { margin: 0 0 16px; font-family: var(--font-display); font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; }
+.guide-sec > p { margin: 16px 0 0; max-width: 68ch; font-size: 14.5px; line-height: 1.7; color: var(--mute); }
+.guide-note { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: var(--faint); }
+
+/* 要点：两列细线网格 */
+.facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--line); }
+.facts > div { padding: 14px 16px; background: var(--ink-2); }
+/* 单数条目时最后一条占满一行，不留空格子 */
+.facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.facts dt { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.facts dd { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; }
+
+/* 表格：样例数据、国家目录、免税州 */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-2); }
+table.samples { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+table.samples th {
+  padding: 10px 16px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); background: var(--ink-3);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint);
+}
+table.samples td { padding: 12px 16px; vertical-align: top; border-bottom: 1px solid var(--line); }
+table.samples tr:last-child td { border-bottom: 0; }
+table.samples td:first-child { white-space: nowrap; font-weight: 500; }
+table.samples td.mono { white-space: nowrap; font-size: 13px; color: var(--mute); }
+table.directory td:not(:nth-child(3)) { white-space: nowrap; }
+table.samples a { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
+table.samples a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 常见问题：全部展开，问答之间只用细线分隔 */
+.faq { border-top: 1px solid var(--line); }
+.qa { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.qa h3 { margin: 0; font-size: 15.5px; font-weight: 500; line-height: 1.45; }
+.qa p { margin: 8px 0 0; max-width: 72ch; font-size: 14.5px; line-height: 1.7; color: var(--mute); }
+
+/* 免税州入口：沿用右侧免税州分组的暖金色 */
+.guide-sec > .callout { max-width: none; }
+.callout {
+  margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; font-size: 14.5px; line-height: 1.6; color: var(--mute);
+  background: color-mix(in srgb, var(--gold) 6%, var(--ink-2)); border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+}
+.callout a { color: var(--gold); font-weight: 600; text-decoration: none; }
+.callout a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.country-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 16px; }
+.country-links a { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 14px; color: var(--mute); text-decoration: none; }
+.country-links a:hover { color: var(--text); }
+
+.guide .flag-svg { display: inline-flex; flex: none; width: 20px; }
+.guide .flag-svg svg { width: 100%; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+
+/* 窄屏：整页滚动，正文跟在结果后面 */
+html[data-compact] .guide { margin-top: 48px; gap: 40px; }
+html[data-compact] .guide h1 { font-size: 26px; }
+html[data-compact] .guide .lead { font-size: 15.5px; }
+@media (max-width: 640px) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  table.samples td, table.samples th { padding-left: 12px; padding-right: 12px; }
+}
+
+/* 404 */
+.notfound { max-width: 640px; margin: 0 auto; padding: 18vh 24px 64px; display: grid; gap: 16px; color: var(--text); }
+.notfound > .mono { margin: 0; font-size: 13px; color: var(--faint); }
+.notfound h1 { margin: 0; font-family: var(--font-display); font-size: 32px; font-weight: 400; letter-spacing: -0.025em; }
+.notfound p { margin: 0; color: var(--mute); }
+.notfound a { color: var(--text); }

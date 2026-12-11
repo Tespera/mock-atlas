@@ -1,0 +1,37 @@
+---
+import { ANALYTICS } from '../site/config';
+
+const { host, umamiWebsiteId, umamiSrc, gaMeasurementId } = ANALYTICS;
+const enabled = !!(umamiWebsiteId || gaMeasurementId);
+---
+
+{
+  enabled && (
+    <script is:inline define:vars={{ host, umamiWebsiteId, umamiSrc, gaMeasurementId }}>
+      // 只在正式域名上统计；本地开发、预览部署都不上报
+      if (location.hostname === host) {
+        const load = (src, attrs = {}) => {
+          const s = Object.assign(document.createElement('script'), { src, async: true });
+          for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+          document.head.append(s);
+        };
+        if (umamiWebsiteId) load(umamiSrc, { 'data-website-id': umamiWebsiteId });
+        if (gaMeasurementId) {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            dataLayer.push(arguments);
+          };
+          // 不投广告：广告相关一律拒绝；欧洲经济区、英国、瑞士默认不写统计 Cookie（GA 改为无 Cookie 的匿名计数）
+          gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+          gtag('consent', 'default', {
+            analytics_storage: 'denied',
+            region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'],
+          });
+          gtag('js', new Date());
+          gtag('config', gaMeasurementId);
+          load(`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`);
+        }
+      }
+    </script>
+  )
+}

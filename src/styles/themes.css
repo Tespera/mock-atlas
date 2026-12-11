@@ -25,7 +25,7 @@ html[data-theme='swiss'] .backdrop::before {
 html[data-theme='swiss'] .backdrop::after { display: none; }
 html[data-theme='swiss'] .brand-mark { font-weight: 800; letter-spacing: -0.05em; font-size: 30px; }
 html[data-theme='swiss'] .brand-mark i { font-style: normal; }
-html[data-theme='swiss'] .country[aria-current='true'] { transform: none; box-shadow: none; border-radius: 4px; }
+html[data-theme='swiss'] .country[aria-current='page'] { transform: none; box-shadow: none; border-radius: 4px; }
 html[data-theme='swiss'] .country, html[data-theme='swiss'] .tile, html[data-theme='swiss'] .search, html[data-theme='swiss'] .combo input, html[data-theme='swiss'] .region-open { border-radius: 4px; }
 html[data-theme='swiss'] .tile { background: var(--ink-2); }
 html[data-theme='swiss'] .tile:hover { background: var(--ink-2); border-color: var(--text); }

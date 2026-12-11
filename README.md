@@ -1,20 +1,21 @@
 # MockAtlas
 
 全球测试地址生成器：15 个国家 / 地区的地址、姓名、电话、邮箱，可选身份证件号与银行卡测试数据。
-纯前端、零后端，所有数据在浏览器里随机生成，不上传。
+线上地址：<https://atlas.are.ink>。静态站、零后端，地址等数据在浏览器里随机生成，不上传。
 
 ## 运行
 
 ```bash
 pnpm install
-pnpm dev        # 开发
-pnpm build      # 构建到 dist/（相对路径，可放任意静态托管）
+pnpm dev        # 开发（Astro）
+pnpm build      # 类型检查 + 构建静态站到 dist/
+pnpm preview    # 本地预览构建产物
 pnpm smoke      # 用本地数据把每个国家 × 多个区域真实生成一遍并校验
 ```
 
 ## 风格
 
-右上角「风格」菜单切换，选择会记住：
+默认且唯一对外的风格是 **暖白**（编辑部式面板，参考 Cursor 的设计语言）。风格菜单默认隐藏，网址后加 `?styles` 可打开，切换其他保留风格：
 
 - **明亮 / 深色 / 紧凑**（实用清单式）：每个字段一行「标签 + 值 + 复制按钮」，按钮始终可见，点完原地变成「已复制」；值是普通文本，可直接框选。紧凑为单列高密度版。系统字体、无装饰动画。
 - **瑞士 / 邮件标签**：偏展示的版式，保留。
@@ -29,7 +30,11 @@ pnpm smoke      # 用本地数据把每个国家 × 多个区域真实生成一�
 ## 结构
 
 ```
-public/data/        地址与姓名数据（按国家拆分、按需加载）
+public/data/        地址与姓名数据（按国家拆分、按需加载；构建时也从这里读取生成样例）
+src/pages/          路由：/（中文首页）、/<国家>/、/us/tax-free/，英文版在 /en/ 下；robots.txt、llms.txt
+src/components/     App.astro（生成器骨架，构建时渲染）、CountryPage / HomePage（说明正文、样例、FAQ）
+src/site/           站点配置（域名、统计 ID）、路由、各国说明文案 guides.ts、页面文案 copy.ts、构建期数据
+src/main.ts         浏览器端：接管静态骨架，恢复 / 生成结果、复制、快捷键、历史
 src/core/           生成逻辑：legacy.js（9 国，移植自上游）、osm.ts（澳 / 韩 / 菲 / 土 / 挪）、ng.ts、
                     identity.ts（各国证件号）、card.ts（银行卡）、registry.ts（国家注册表）
 src/ui/             界面：sheet.ts（清单式）/ labelCard.ts（标签式）、区域图鉴、历史抽屉、i18n（中 / 英）、themes.ts（风格注册表）
@@ -37,7 +42,10 @@ scripts/smoke.ts    冒烟测试
 ```
 
 新增国家：在 `public/data/` 放数据 → `osm.ts` 加一个 spec（或写独立生成器）→ `registry.ts` 注册 →
-`identity.ts` 补证件号 → `ui/flags.ts` 补国旗。
+`identity.ts` 补证件号 → `ui/flags.ts` 补国旗 → `site/guides.ts` 补该国说明（格式、邮编、电话、数据来源）。
+国家页、站点地图、llms.txt 会随注册表自动生成。
+
+`site/guides.ts` 描述的是「本工具生成的数据」：改生成逻辑或换数据源时要同步改，页面上的说法必须和实际输出一致。
 
 ## 关于身份与银行卡数据
 
@@ -47,8 +55,14 @@ scripts/smoke.ts    冒烟测试
 
 ## 部署
 
-纯静态站，`pnpm build` 产物在 `dist/`，使用相对路径，可放在任意子路径。仓库已带 GitHub Actions 工作流（`.github/workflows/deploy.yml`），
-推送到 `main` 即自动构建并发布到 GitHub Pages。首次需在仓库 Settings → Pages 把 Source 选为 **GitHub Actions**。
+部署在 Cloudflare Pages，连接本仓库，推送到 `main` 自动构建发布：
+
+- 构建命令 `pnpm build`，输出目录 `dist`，Node 版本由 `.node-version` 指定。
+- 自定义域名 `atlas.are.ink`（阿里云 DNS 上一条 CNAME 指向 `<项目名>.pages.dev`）。
+- 缓存与安全响应头见 `public/_headers`；pages.dev 默认域名带 `noindex`，避免与正式域名重复收录。
+- 访问统计（Umami、Google Analytics）的 ID 填在 `src/site/config.ts`，只在正式域名上加载。
+
+旧地址 `are.ink/mock-atlas/`（GitHub Pages）由 `.github/workflows/deploy.yml` 发布跳转页，需手动运行。
 
 ## 数据来源与许可
 

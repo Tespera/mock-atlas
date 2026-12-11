@@ -1,8 +1,8 @@
-name: Deploy to GitHub Pages
+# 网站已迁到 Cloudflare Pages（https://atlas.are.ink），由 Cloudflare 连接本仓库自动构建。
+# 这里只负责把旧地址 are.ink/mock-atlas/ 跳到新域名：新域名上线后手动运行一次即可。
+name: Redirect old GitHub Pages URL
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,17 +18,29 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - name: Write redirect page
+        run: |
+          mkdir site
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="zh-CN">
+            <head>
+              <meta charset="UTF-8" />
+              <title>MockAtlas 已迁移 · Moved to atlas.are.ink</title>
+              <link rel="canonical" href="https://atlas.are.ink/" />
+              <meta name="robots" content="noindex" />
+              <meta http-equiv="refresh" content="0; url=https://atlas.are.ink/" />
+              <script>location.replace('https://atlas.are.ink/');</script>
+            </head>
+            <body>
+              <p>MockAtlas 已迁移到 <a href="https://atlas.are.ink/">atlas.are.ink</a> · Moved to <a href="https://atlas.are.ink/en/">atlas.are.ink/en</a></p>
+            </body>
+          </html>
+          HTML
+          cp site/index.html site/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build

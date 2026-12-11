@@ -49,7 +49,7 @@
 .country-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .country {
   position: relative; width: 100%; display: grid; grid-template-columns: 26px 26px 1fr auto; align-items: center; gap: 10px;
-  padding: 9px 12px; border-radius: 10px; text-align: left; color: var(--mute);
+  padding: 9px 12px; border-radius: 10px; text-align: left; color: var(--mute); text-decoration: none;
   transition: color 0.2s, background 0.2s, transform 0.25s var(--ease);
 }
 .country:hover { color: var(--text); background: var(--hover); transform: translateX(3px); }
@@ -57,8 +57,8 @@
 .country .flag { display: grid; place-items: center; }
 .country .nm { font-size: 14px; font-weight: 500; white-space: nowrap; }
 .country .cd { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); }
-.country[aria-current='true'] { color: var(--sel-fg); background: var(--sel-bg); transform: translateX(6px); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6); }
-.country[aria-current='true'] .idx, .country[aria-current='true'] .cd { color: var(--sel-mute); }
+.country[aria-current='page'] { color: var(--sel-fg); background: var(--sel-bg); transform: translateX(6px); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6); }
+.country[aria-current='page'] .idx, .country[aria-current='page'] .cd { color: var(--sel-mute); }
 
 /* ---- 中：舞台 ---- */
 .stage { min-width: 0; display: flex; flex-direction: column; gap: 22px; padding-top: 4px; }
@@ -205,7 +205,7 @@ html[data-compact] .country { flex: none; width: auto; grid-template-columns: au
 html[data-compact] .country .idx,
 html[data-compact] .country .cd { display: none; }
 html[data-compact] .country:hover,
-html[data-compact] .country[aria-current='true'] { transform: none; }
+html[data-compact] .country[aria-current='page'] { transform: none; }
 html[data-compact] .atlas { position: static; max-height: none; order: 3; margin-top: 8px; }
 html[data-compact] .atlas-scroll { overflow: visible; margin: 0; padding: 0; }
 html[data-compact] .stage { order: 2; }

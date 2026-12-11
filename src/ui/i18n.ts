@@ -66,7 +66,7 @@ const DICT = {
   'retry': { zh: '重试', en: 'Retry' },
   'taxFree': { zh: '免税', en: 'TAX-FREE' },
   'taxFreeLong': { zh: '免税州', en: 'Tax-free state' },
-  'footer': { zh: '所有数据均在浏览器本地生成，不上传、不记录。', en: 'Everything is generated locally in your browser. Nothing is uploaded or recorded.' },
+  'footer': { zh: '地址等数据都在你的浏览器里生成，不会上传。本站仅收集匿名访问统计（Umami、Google Analytics）。', en: 'All data is generated in your browser and never uploaded. We only collect anonymous visit statistics (Umami, Google Analytics).' },
   'shortcuts': { zh: '快捷键', en: 'Shortcuts' },
   'kGenerate': { zh: '生成', en: 'generate' },
   'kCopy': { zh: '复制全部', en: 'copy all' },
@@ -82,10 +82,24 @@ export type Key = keyof typeof DICT;
 
 let current: Lang = 'zh';
 
+// 页面语言由网址决定（中文无前缀、英文在 /en 下），<html lang> 在构建时写好，这里只切换文案
 export const setLang = (lang: Lang) => {
   current = lang;
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
 };
+
+/**
+ * 构建静态页面时按指定语言同步渲染一段 HTML。
+ * 渲染函数读的是模块级当前语言，fn 里不能有 await，否则别的页面可能在中途改掉语言。
+ */
+export function withLang<T>(lang: Lang, fn: () => T): T {
+  const prev = current;
+  current = lang;
+  try {
+    return fn();
+  } finally {
+    current = prev;
+  }
+}
 export const getLang = (): Lang => current;
 export const t = (key: Key): string => DICT[key][current];
 export const loc = (l: Localized): string => l[current] || l.en;

@@ -1,0 +1,24 @@
+---
+import type { Faq } from '../site/copy';
+import type { Lang } from '../ui/i18n';
+
+interface Props {
+  lang: Lang;
+  items: Faq[];
+}
+const { lang, items } = Astro.props;
+---
+
+<section class="guide-sec">
+  <h2>{lang === 'zh' ? '常见问题' : 'FAQ'}</h2>
+  <div class="faq">
+    {
+      items.map((f) => (
+        <div class="qa">
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))
+    }
+  </div>
+</section>

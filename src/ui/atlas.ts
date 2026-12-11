@@ -36,7 +36,8 @@ export function renderTiles(groups: RegionGroup[], selected: string, query: stri
 export const countRegions = (groups: RegionGroup[]) =>
   groups.reduce((n, g) => n + g.items.filter((o) => !o.pick).length, 0);
 
-export function renderAtlasShell(def: CountryDef, total: number): string {
+/** 图鉴外框；tiles 由构建时预先渲染传入，浏览器里留空、加载完区域后再填 */
+export function renderAtlasShell(def: CountryDef, total: number, tiles = ''): string {
   return `
   <div class="atlas-head">
     <div class="atlas-title">
@@ -47,7 +48,7 @@ export function renderAtlasShell(def: CountryDef, total: number): string {
     <label class="search">${icons.search}<input id="atlas-search" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t('search'))}" /><kbd>/</kbd></label>
   </div>
   <div id="sub-slot"></div>
-  <div class="atlas-scroll" id="tile-slot"></div>`;
+  <div class="atlas-scroll" id="tile-slot">${tiles}</div>`;
 }
 
 /** 二级区域的可搜索下拉（郊区 / 城市 / 区，选项可能上千） */

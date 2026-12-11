@@ -1,0 +1,12 @@
+---
+import CountryPage from '../../../components/CountryPage.astro';
+import { COUNTRIES } from '../../../core/registry';
+import type { CountryCode } from '../../../core/types';
+import { slugOf } from '../../../site/routes';
+
+export const getStaticPaths = () => COUNTRIES.map((c) => ({ params: { country: slugOf(c.code) }, props: { code: c.code } }));
+
+const { code } = Astro.props as { code: CountryCode };
+---
+
+<CountryPage lang="en" code={code} />

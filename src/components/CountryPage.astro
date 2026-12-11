@@ -1,0 +1,156 @@
+---
+/** 国家页（含美国免税州页）：生成器 + 该国地址格式说明、样例、常见问题 */
+import Base from '../layouts/Base.astro';
+import App from './App.astro';
+import Faq from './Faq.astro';
+import SampleTable from './SampleTable.astro';
+import { COUNTRIES, countryOf } from '../core/registry';
+import { ID_LABEL } from '../core/identity';
+import type { CountryCode } from '../core/types';
+import type { Lang } from '../ui/i18n';
+import { flag } from '../ui/flags';
+import { GUIDES, TAX_FREE_STATES } from '../site/guides';
+import { countryCopy, countryFaq, countryName, taxFreeCopy, taxFreeFaq } from '../site/copy';
+import { breadcrumbLd, faqLd, regionCountOf, regionsOf, samplesOf, webAppLd } from '../site/build';
+import { countryPath, homePath, taxFreePath } from '../site/routes';
+
+interface Props {
+  lang: Lang;
+  code: CountryCode;
+  taxFree?: boolean;
+}
+
+const { lang, code, taxFree = false } = Astro.props;
+const zh = lang === 'zh';
+const def = countryOf(code);
+const guide = GUIDES[code];
+const name = countryName(lang, code);
+const regionCount = await regionCountOf(code);
+
+const copy = taxFree ? taxFreeCopy(lang) : countryCopy(lang, code, regionCount);
+const faq = taxFree ? taxFreeFaq(lang) : countryFaq(lang, code, regionCount);
+const path = taxFree ? taxFreePath(lang) : countryPath(lang, code);
+const samples = await samplesOf(code, taxFree ? 'TAXFREE' : 'RANDOM');
+
+const homeName = zh ? '首页' : 'Home';
+const crumbs = [
+  { name: homeName, path: homePath(lang) },
+  { name, path: countryPath(lang, code) },
+  ...(taxFree ? [{ name: zh ? '免税州' : 'Tax-free states', path }] : []),
+];
+
+// 免税州页的州名取自区域数据，和生成器里显示的名字一致
+const stateNames = new Map((await regionsOf('US')).flatMap((g) => g.items).map((o) => [o.value, o.label[lang]]));
+
+const facts = [
+  { k: zh ? '地址格式' : 'Address format', v: guide.format[lang] },
+  { k: zh ? '邮编' : 'Postcode', v: guide.postcode[lang] },
+  { k: zh ? '电话' : 'Phone', v: guide.phone[lang] },
+  { k: def.regionTitle[lang], v: zh ? `${regionCount} 个可选` : `${regionCount} to choose from` },
+  { k: zh ? '证件号' : 'ID number', v: ID_LABEL[code][lang] },
+  { k: zh ? '数据来源' : 'Data source', v: guide.source[lang] },
+];
+
+const others = COUNTRIES.filter((c) => c.code !== code || taxFree);
+const jsonLd = [
+  webAppLd({ lang, name: copy.h1, description: copy.description, path }),
+  breadcrumbLd(crumbs),
+  faqLd(faq),
+];
+---
+
+<Base lang={lang} title={copy.title} description={copy.description} path={path} jsonLd={jsonLd}>
+  <App lang={lang} code={code} region={taxFree ? 'TAXFREE' : undefined} path={path}>
+    <article class="guide">
+      <header class="guide-head">
+      <nav class="crumbs" aria-label={zh ? '当前位置' : 'Breadcrumb'}>
+        {
+          crumbs.map((c, i) =>
+            i < crumbs.length - 1 ? (
+              <>
+                <a href={c.path}>{c.name}</a>
+                <span aria-hidden="true">/</span>
+              </>
+            ) : (
+              <span aria-current="page">{c.name}</span>
+            ),
+          )
+        }
+      </nav>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      </header>
+
+      {
+        taxFree ? (
+          <section class="guide-sec">
+            <h2>{zh ? '五个免税州' : 'The five tax-free states'}</h2>
+            <div class="table-wrap">
+              <table class="samples">
+                <thead>
+                  <tr>
+                    <th scope="col">{zh ? '州' : 'State'}</th>
+                    <th scope="col">{zh ? '缩写' : 'Code'}</th>
+                    <th scope="col">{zh ? '销售税情况' : 'Sales tax'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {TAX_FREE_STATES.map((s) => (
+                    <tr>
+                      <td>{stateNames.get(s.code)}</td>
+                      <td class="mono">{s.code}</td>
+                      <td>{s.note[lang]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="guide-note">
+              {zh ? '税务规则可能调整，实际以各州税务部门公布为准。' : 'Tax rules change; check each state’s revenue department for current details.'}
+            </p>
+          </section>
+        ) : (
+          <section class="guide-sec">
+            <h2>{zh ? `${name}地址格式` : `${name} address format`}</h2>
+            <dl class="facts">
+              {facts.map((f) => (
+                <div>
+                  <dt>{f.k}</dt>
+                  <dd>{f.v}</dd>
+                </div>
+              ))}
+            </dl>
+            {guide.extra && <p>{guide.extra[lang]}</p>}
+            {code === 'US' && (
+              <p class="callout">
+                <a href={taxFreePath(lang)}>{zh ? '美国免税州地址生成器' : 'US tax-free state address generator'}</a>
+                {zh
+                  ? '：只在阿拉斯加、特拉华、蒙大拿、新罕布什尔、俄勒冈生成。'
+                  : ': generate only in Alaska, Delaware, Montana, New Hampshire and Oregon.'}
+              </p>
+            )}
+          </section>
+        )
+      }
+
+      <SampleTable lang={lang} title={zh ? `${taxFree ? '免税州' : name}地址样例` : `Sample ${taxFree ? 'tax-free state' : name} addresses`} records={samples} />
+      <Faq lang={lang} items={faq} />
+
+      <section class="guide-sec">
+        <h2>{zh ? '其他国家和地区' : 'Other countries and regions'}</h2>
+        <ul class="country-links">
+          {
+            others.map((c) => (
+              <li>
+                <a href={countryPath(lang, c.code)}>
+                  <Fragment set:html={flag(c.code)} />
+                  {zh ? `${countryName(lang, c.code)}地址生成器` : `${countryName(lang, c.code)} address generator`}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </article>
+  </App>
+</Base>

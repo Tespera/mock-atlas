@@ -10,7 +10,9 @@
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "types": ["vite/client"]
+    "allowImportingTsExtensions": true,
+    "types": ["astro/client", "node"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "scripts", "astro.config.mjs"],
+  "exclude": ["dist", "src/**/*.astro"]
 }

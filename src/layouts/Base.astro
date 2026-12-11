@@ -1,0 +1,82 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/layout.css';
+import '../styles/label.css';
+import '../styles/drawer.css';
+import '../styles/previews.css';
+import '../styles/themes.css';
+import '../styles/normal.css';
+import '../styles/cream.css';
+import '../styles/guide.css';
+
+import Analytics from '../components/Analytics.astro';
+import { SITE_NAME, SITE_URL } from '../site/config';
+import { switchLang } from '../site/routes';
+import { DEFAULT_THEME } from '../ui/themes';
+import type { Lang } from '../ui/i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** 本页路径（以 / 开头、/ 结尾），用于 canonical 与 hreflang */
+  path: string;
+  jsonLd?: object[];
+  noindex?: boolean;
+}
+
+const { lang, title, description, path, jsonLd = [], noindex = false } = Astro.props;
+const url = (p: string) => new URL(p, SITE_URL).href;
+const zhUrl = url(switchLang(path, 'zh'));
+const enUrl = url(switchLang(path, 'en'));
+const ogImage = url('/og.png');
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'} data-theme={DEFAULT_THEME}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#efeee8" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url(path)} />}
+    {
+      !noindex && (
+        <>
+          <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+          <link rel="alternate" hreflang="en" href={enUrl} />
+          <link rel="alternate" hreflang="x-default" href={enUrl} />
+        </>
+      )
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(path)} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'zh' ? 'en_US' : 'zh_CN'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- 首帧之前确定窄屏布局，避免手机上先按桌面布局画一帧再跳变 -->
+    <script is:inline>
+      document.documentElement.toggleAttribute('data-compact', matchMedia('(max-width: 1020px)').matches);
+    </script>
+    {jsonLd.map((data) => <script type="application/ld+json" is:inline set:html={JSON.stringify(data)} />)}
+    <Analytics />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

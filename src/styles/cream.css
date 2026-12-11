@@ -88,8 +88,8 @@ html[data-theme='cream'] .chip-btn .count { background: var(--text); color: var(
 /* ---- 左：国家目录 ---- */
 html[data-theme='cream'] .country { border-radius: 8px; padding: 8px 10px; }
 html[data-theme='cream'] .country .nm { font-weight: 450; }
-html[data-theme='cream'] .country[aria-current='true'] { background: var(--sel-bg); color: var(--sel-fg); font-weight: 500; }
-html[data-theme='cream'] .country[aria-current='true'] .nm { font-weight: 500; }
+html[data-theme='cream'] .country[aria-current='page'] { background: var(--sel-bg); color: var(--sel-fg); font-weight: 500; }
+html[data-theme='cream'] .country[aria-current='page'] .nm { font-weight: 500; }
 
 /* ---- 中：操作栏 + 结果面板，两者同宽对齐 ---- */
 html[data-theme='cream'] .controls { gap: 8px; }
@@ -375,7 +375,7 @@ html[data-theme='cream'][data-compact] .country {
 html[data-theme='cream'][data-compact] .country .idx { display: none; }
 html[data-theme='cream'][data-compact] .country .cd { display: block; }
 html[data-theme='cream'][data-compact] .country .nm { overflow: hidden; text-overflow: ellipsis; }
-html[data-theme='cream'][data-compact] .country[aria-current='true'] { background: var(--sel-bg); border-color: var(--sel-bg); }
+html[data-theme='cream'][data-compact] .country[aria-current='page'] { background: var(--sel-bg); border-color: var(--sel-bg); }
 
 html[data-theme='cream'][data-compact] .site-foot { flex-direction: column; margin-top: 28px; }
 html[data-theme='cream'][data-compact] .actions-bar { background: var(--ink-1); border-top: 1px solid var(--line); }
