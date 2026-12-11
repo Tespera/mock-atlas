@@ -8,6 +8,10 @@
 /data/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# Service Worker 脚本每次都向服务器确认，保证新版本能及时生效
+/sw.js
+  Cache-Control: no-cache
+
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN

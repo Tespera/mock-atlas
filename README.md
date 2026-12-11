@@ -11,6 +11,7 @@ pnpm dev        # 开发（Astro）
 pnpm build      # 类型检查 + 构建静态站到 dist/
 pnpm preview    # 本地预览构建产物
 pnpm smoke      # 用本地数据把每个国家 × 多个区域真实生成一遍并校验
+pnpm icons      # 改了 public/favicon.svg 后重新生成各尺寸图标（产物提交到 public/）
 ```
 
 ## 风格
@@ -48,6 +49,12 @@ scripts/smoke.ts    冒烟测试
 国家页、站点地图、llms.txt 会随注册表自动生成。
 
 `site/guides.ts` 描述的是「本工具生成的数据」：改生成逻辑或换数据源时要同步改，页面上的说法必须和实际输出一致。
+
+## 安装为应用（PWA）
+
+- 应用清单按语言各一份（`/manifest.webmanifest`、`/en/manifest.webmanifest`），图标以 `public/favicon.svg` 为唯一来源。
+- Service Worker 在构建结束时由 Workbox 生成（`src/site/serviceWorker.ts`）：页面联网优先、断网用看过的版本；脚本样式预缓存；
+  地址数据先用缓存再后台更新，只缓存看过的国家和区域。开发模式下不注册。
 
 ## 关于身份与银行卡数据
 

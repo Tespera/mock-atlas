@@ -3,6 +3,9 @@ export const SITE_URL = 'https://atlas.are.ink';
 
 export const SITE_NAME = 'MockAtlas';
 
+/** 浏览器地址栏 / 安装后应用窗口与启动画面的底色，取暖白主题的页面底色 */
+export const THEME_COLOR = '#efeee8';
+
 /**
  * 访问统计。两个 ID 都是公开信息（会出现在页面源码里），留空则不加载对应脚本。
  * 只在正式域名上上报，本地开发和预览部署不计入。

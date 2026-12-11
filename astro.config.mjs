@@ -2,6 +2,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 import { SITE_URL } from './src/site/config.ts';
+import { serviceWorker } from './src/site/serviceWorker.ts';
 
 export default defineConfig({
   site: SITE_URL,
@@ -13,6 +14,7 @@ export default defineConfig({
       filter: (page) => !page.endsWith('/404/'),
       i18n: { defaultLocale: 'zh', locales: { zh: 'zh-CN', en: 'en' } },
     }),
+    serviceWorker(),
   ],
   vite: { build: { target: 'es2022' } },
 });
